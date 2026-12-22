@@ -1,4 +1,4 @@
-const kinds=['posts','books','tests','resources','categories','menus','sections','modules','journeys','library','planner','settings'];
+const kinds=['posts','books','products','tests','resources','categories','menus','sections','modules','journeys','library','planner','settings'];
 const json=(x,status=200,headers={})=>Response.json(x,{status,headers:{'Cache-Control':'no-store',...headers}});
 const hex=b=>Array.from(new Uint8Array(b),x=>x.toString(16).padStart(2,'0')).join('');
 const digest=async s=>hex(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(s)));
