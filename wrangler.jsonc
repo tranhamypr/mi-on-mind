@@ -1,1 +1,21 @@
-{"name":"mi-on-mind","main":"worker.js","compatibility_date":"2026-12-01","assets":{"directory":"./public","binding":"ASSETS","run_worker_first":["/api/*","/media/*","/admin/*"]},"d1_databases":[{"binding":"DB","database_name":"mi-on-mind-db","database_id":"REPLACE_WITH_D1_ID"}]}
+{
+  "name": "mi-on-mind",
+  "main": "worker.js",
+  "compatibility_date": "2026-12-01",
+  "assets": {
+    "directory": "./public",
+    "binding": "ASSETS",
+    "run_worker_first": [
+      "/api/*",
+      "/media/*",
+      "/admin/*"
+    ]
+  },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "mi-on-mind-db",
+      "database_id": "f078eee1-ed5b-4a52-a124-7c1c33c19b2a"
+    }
+  ]
+}
