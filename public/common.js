@@ -1,4 +1,4 @@
-export const esc=x=>String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+export const esc=x=>String(x??'').normalize('NFC').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 export const url=x=>{try{let u=new URL(x,location.origin);return u.protocol==='https:'||u.origin===location.origin?esc(u.href):''}catch{return ''}};
 export async function api(p,body,method){let r=await fetch('/api/'+p,{method:method||(body===undefined?'GET':'POST'),headers:body instanceof FormData?{}:{'Content-Type':'application/json'},body:body===undefined?undefined:body instanceof FormData?body:JSON.stringify(body)});let d=await r.json();if(!r.ok)throw Error(d.error||'Lỗi');return d;}
 export function download(name,data){let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:'application/json'}));a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)}
