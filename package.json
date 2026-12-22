@@ -1,0 +1,1 @@
+{"name":"mi-on-mind-master","private":true,"type":"module","scripts":{"check":"node --check worker.js && node --check public/common.js && node --check public/admin.js && node --check public/site.js"}}
