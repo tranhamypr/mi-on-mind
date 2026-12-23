@@ -1,3 +1,4 @@
+import{aff}from'./src/aff.js';
 const kinds=['posts','books','products','tests','resources','categories','menus','sections','modules','journeys','library','planner','settings'];
 const json=(x,status=200,headers={})=>Response.json(x,{status,headers:{'Cache-Control':'no-store',...headers}});
 const hex=b=>Array.from(new Uint8Array(b),x=>x.toString(16).padStart(2,'0')).join('');
@@ -9,6 +10,7 @@ function clean(kind,d){if(!d||typeof d!=='object'||Array.isArray(d))throw Error(
 export default {async fetch(r,e){const u=new URL(r.url),p=u.pathname;try{
 if(p.startsWith('/media/')){const m=await e.DB.prepare('SELECT mime,body FROM media WHERE id=?').bind(p.slice(7)).first();return m?new Response(new Uint8Array(m.body),{headers:{'Content-Type':m.mime,'X-Content-Type-Options':'nosniff','Cache-Control':'public,max-age=86400','Content-Disposition':m.mime==='application/pdf'?'attachment':'inline'}}):new Response('Not found',{status:404});}
 if(!p.startsWith('/api/'))return e.ASSETS.fetch(r);
+if(p.startsWith('/api/aff/'))return await aff(r,e,p);
 if(r.method!=='GET'&&r.headers.get('Origin')!==u.origin)return json({error:'Origin không hợp lệ'},403);
 if(p==='/api/login'&&r.method==='POST'){const d=await r.json();if(!e.ADMIN_PASSWORD||e.ADMIN_PASSWORD.length<16)return json({error:'Chưa cấu hình ADMIN_PASSWORD tối thiểu 16 ký tự'},503);if(await digest(String(d.password))!==await digest(e.ADMIN_PASSWORD))return json({error:'Sai mật khẩu'},401);const t=random();await e.DB.prepare('DELETE FROM sessions WHERE expires<?').bind(Date.now()).run();await e.DB.prepare('INSERT INTO sessions VALUES (?,?)').bind(await digest(t),Date.now()+86400000).run();return json({ok:true},200,{'Set-Cookie':`mom_admin=${t}; Path=/; HttpOnly; Secure; SameSite=Strict; Max-Age=86400`});}
 if(p==='/api/public'){const rows=(await e.DB.prepare('SELECT kind,id,data FROM records').all()).results;const out={};for(const x of rows){const d=JSON.parse(x.data);if(d.status==='published'&&!(x.kind==='journeys'&&d.premium)&&x.kind!=='planner'&&x.kind!=='settings')(out[x.kind]??=[]).push({...d,id:x.id});}return Response.json(out,{headers:{'Cache-Control':'public,max-age=60'}});}
