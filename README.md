@@ -20,3 +20,10 @@ CRUD nội dung, đăng nhập một admin qua secret/cookie, Basic/Advanced, s�
 - Nhật ký localStorage không mã hóa, không đồng bộ, có thể mất khi xóa dữ liệu trình duyệt. Không dùng thiết bị chung.
 - Backup chỉ records, không gồm media/metrics/session. Restore tối đa 500 bản ghi, ghi đè ID trùng.
 - Cần kiểm tra điều khoản và bản quyền bộ test, không dùng để chẩn đoán.
+
+## Nâng cấp ebook / Mi Health
+- Giữ nguyên D1 ID và AFF. Backup D1 trước khi cập nhật; chạy lại schema.sql (chỉ CREATE IF NOT EXISTS).
+- Tạo R2 bucket riêng tư `mi-on-mind-ebooks`, không bật public access. Thêm binding EBOOKS trong wrangler.jsonc: `"r2_buckets": [{"binding":"EBOOKS","bucket_name":"mi-on-mind-ebooks"}]` ở cấp root trước khi deploy. R2 có thể phát sinh phí. Không upload bản full qua Kho hình ảnh công khai.
+- Thêm secrets PAYOS_CLIENT_ID, PAYOS_API_KEY, PAYOS_CHECKSUM_KEY riêng cho Mi. Không đưa secret vào GitHub. Không cần webhook ở phiên bản này: trạng thái được kiểm tra trực tiếp từ API payOS khi khách quay lại hoặc tải sách. Admin chỉ hiển thị trạng thái đã được xác nhận khi khách kiểm tra.
+- Admin: Ebook by Mi / Sách Cổ Tinh Hoa: tạo nháp, nhập giá, ảnh, nguồn, URL PDF đọc thử (file riêng), upload PDF full vào R2, lưu rồi xuất bản. Mi Health quản lý nội dung sức khỏe tinh thần và liên kết công cụ hiện có. Chỉ xuất bản bản dịch có quyền sử dụng phù hợp.
+- Kiểm thử staging trước khi thu tiền: tạo đơn, hủy, thanh toán thật giá nhỏ, xác minh số tiền, thử tải trước/sau thanh toán, kiểm tra AFF và dữ liệu cũ. Link đơn hàng là khóa truy cập riêng tư, không chia sẻ. Chưa có gửi email, tài khoản khách, webhook, hoàn tiền tự động hoặc backup R2. Chưa kiểm thử payOS/Cloudflare trực tiếp.
