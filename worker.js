@@ -1,3 +1,4 @@
+import {readers} from './src/readers.js';
 import {commerce} from './src/commerce.js';
 import{aff}from'./src/aff.js';
 const kinds=['ebooks','classics','health','posts','books','products','tests','resources','categories','menus','sections','modules','journeys','library','planner','settings'];
@@ -13,7 +14,8 @@ if(p.startsWith('/media/')){const m=await e.DB.prepare('SELECT mime,body FROM me
 if(!p.startsWith('/api/'))return e.ASSETS.fetch(r);
 if(p.startsWith('/api/aff/'))return await aff(r,e,p);
 if(r.method!=='GET'&&r.headers.get('Origin')!==u.origin)return json({error:'Origin không hợp lệ'},403);
-if(p.startsWith('/api/commerce/'))return commerce(r,e,p,auth);
+if(p.startsWith('/api/reader/'))return await readers(r,e,p);
+if(p.startsWith('/api/commerce/'))return await commerce(r,e,p,auth);
 if(p==='/api/login'&&r.method==='POST'){const d=await r.json();if(!e.ADMIN_PASSWORD||e.ADMIN_PASSWORD.length<16)return json({error:'Chưa cấu hình ADMIN_PASSWORD tối thiểu 16 ký tự'},503);if(await digest(String(d.password))!==await digest(e.ADMIN_PASSWORD))return json({error:'Sai mật khẩu'},401);const t=random();await e.DB.prepare('DELETE FROM sessions WHERE expires<?').bind(Date.now()).run();await e.DB.prepare('INSERT INTO sessions VALUES (?,?)').bind(await digest(t),Date.now()+86400000).run();return json({ok:true},200,{'Set-Cookie':`mom_admin=${t}; Path=/; HttpOnly; Secure; SameSite=Strict; Max-Age=86400`});}
 if(p==='/api/public'){const rows=(await e.DB.prepare('SELECT kind,id,data FROM records').all()).results;const out={};for(const x of rows){const d=JSON.parse(x.data);if(['ebooks','classics'].includes(x.kind))delete d.fullKey;if(d.status==='published'&&!(x.kind==='journeys'&&d.premium)&&x.kind!=='planner'&&x.kind!=='settings')(out[x.kind]??=[]).push({...d,id:x.id});}return Response.json(out,{headers:{'Cache-Control':'public,max-age=60'}});}
 if(p==='/api/event'&&r.method==='POST'){const d=await r.json();if(!['click','test','view'].includes(d.kind)||!/^[\w-]{1,100}$/.test(d.id))return json({error:'Invalid'},400);await e.DB.prepare('INSERT INTO metrics VALUES (?,?,?,1) ON CONFLICT(day,kind,id) DO UPDATE SET n=n+1').bind(new Date().toISOString().slice(0,10),d.kind,d.id).run();return json({ok:true});}
