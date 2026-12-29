@@ -30,3 +30,6 @@ CRUD nội dung, đăng nhập một admin qua secret/cookie, Basic/Advanced, s�
 
 ## Google cho độc giả
 Chạy reader-migration.sql trên D1 hiện tại (hoặc schema.sql đầy đủ). Tạo OAuth client loại Web application, redirect URI chính xác https://TEN-MIEN/api/reader/callback. Thiết lập GOOGLE_CLIENT_ID, GOOGLE_CLIENT_SECRET, GOOGLE_REDIRECT_URI trên Worker. Admin giữ nguyên. Đơn mới gắn với Google sub; đơn cũ vẫn dùng token riêng, không tự gán theo email. Nhật ký cũ vẫn lưu cục bộ, chưa đồng bộ tài khoản. Kiểm thử OAuth và payOS thực tế trước khi bán.
+
+## Mi Health upgrade
+Chạy schema.sql trên D1 hiện tại (hoặc health-migration.sql nếu đã chạy schema và reader migration trước đó). Không xóa bảng. Trang /health.html có check-in, nhật ký theo ngày, biểu đồ 7/30 ngày, sửa/xóa và bài thở. Admin Mi Health thêm URL app/video/audio và ID nội dung liên quan, xuất bản để hiển thị. Chỉ liên kết media, chưa có upload audio/video trực tiếp. Nhật ký mới tách khỏi records/admin backup; không nhập tự động nhật ký localStorage cũ. Dữ liệu không mã hóa đầu cuối, người có quyền D1 vẫn có thể truy cập. Kiểm thử hai tài khoản Google và xóa nhật ký trước khi dùng thật. Chưa kiểm thử trình duyệt hoặc Cloudflare trực tiếp. R2 binding vẫn cần cấu hình như hướng dẫn trên; giữ nguyên cấu hình R2 đang dùng nếu đã tạo.
