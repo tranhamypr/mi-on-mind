@@ -1,0 +1,5 @@
+import {ART_TOPICS,artPath} from './art-topics.js';
+import {api,esc} from './common.js';
+let cats=ART_TOPICS;
+function render(){const a=document.querySelector('#topics'),old=document.querySelector('#mi-art');if(location.hash.startsWith('#/')&&location.hash!=='#/home'){old?.remove();return}if(!a||old)return;const s=document.createElement('section');s.id='mi-art';s.className='mi-art';s.innerHTML=`<small>MI ART & CULTURE</small><h2>Một góc nghệ thuật</h2><p>Lắng nghe vẻ đẹp. Chiêm ngưỡng thời gian.</p><div class="art-grid">${cats.map(([v,l,i])=>`<a class="art-tile" href="${artPath(v)}"><span>${esc(i||'✦')}</span><strong>${esc(l)}</strong></a>`).join('')}</div><a href="/nghe-thuat">Khám phá tất cả nghệ thuật →</a>`;a.after(s)}
+render();api('public').then(d=>{cats=[...ART_TOPICS,...(d.artcategories||[]).filter(x=>!ART_TOPICS.some(t=>t[0]===x.category)).map(x=>[x.category,x.title,'✦'])];document.querySelector('#mi-art')?.remove();render()}).catch(()=>{});window.addEventListener('hashchange',render);new MutationObserver(render).observe(document.querySelector('main')||document.body,{childList:true,subtree:true});

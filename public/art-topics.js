@@ -1,0 +1,2 @@
+export const ART_TOPICS=[['am-nhac','Âm nhạc cổ điển','♫'],['hoi-hoa','Tranh & hội họa','▧'],['opera','Opera','♬'],['kich','Kịch & sân khấu','♙'],['ballet','Ballet & vũ đạo','✦'],['dieu-khac','Điêu khắc','♜'],['kien-truc','Kiến trúc','⌂'],['truyen-thong','Nghệ thuật truyền thống','❋']];
+export const artPath=(category='',id='')=>'/nghe-thuat'+(category?'/'+encodeURIComponent(category):'')+(id?'/'+encodeURIComponent(id):'');
