@@ -1,11 +1,13 @@
 import {schemaGaps} from './db.js';
-export const VERSION='2026.12.29-storefront-v3';
+import {saleReadiness} from './commerce.js';
+import {seoHealth} from './seo-health.js';
+export const VERSION='2026.12.29-safe-admin-v5';
 export async function webHealth(r,e,detail=false){
  const start=Date.now(),checks={};
  const probe=async(key,fn)=>{try{checks[key]={state:await fn()?'ok':'missing'}}catch{checks[key]={state:'error'}}};
  await Promise.all([
   probe('database',async()=>!!await e.DB.prepare('SELECT 1 AS ok').first()),
-  (async()=>{try{const g=await schemaGaps(e.DB);checks.schema={state:g.length?'missing':'ok',detail:g.length?'Thiếu '+g.join(', ')+'. Chạy migration-v3.sql; cột thiếu cần ALTER TABLE thủ công.':''}}catch{checks.schema={state:'error',detail:'Không đọc được cấu trúc D1'}}})(),
+  (async()=>{try{const g=await schemaGaps(e.DB);checks.schema={state:g.length?'missing':'ok',detail:g.length?'Thiếu '+g.join(', ')+'. Kiểm tra migration-v3.sql và migration-v5-safe-admin.sql. Không tạo lại D1.':''}}catch{checks.schema={state:'error',detail:'Không đọc được cấu trúc D1'}}})(),
   probe('ebookStorage',async()=>{if(!e.EBOOKS)return false;await e.EBOOKS.list({limit:1});return true}),
   probe('assets',async()=>{const response=await e.ASSETS.fetch(new Request(new URL('/index.html',r.url)));return response.ok})
  ]);
@@ -21,6 +23,10 @@ export async function webHealth(r,e,detail=false){
  const ok=checks.database.state==='ok'&&checks.assets.state==='ok';
  const ready=Object.values(checks).every(x=>['ok','configured'].includes(x.state));
  const out={ok,ready,version:VERSION,db:checks.database.state==='ok',schema:checks.schema.state==='ok',media:checks.ebookStorage.state==='ok',admin:checks.admin.state==='configured',google:checks.google.state==='configured',payos:checks.payos.state==='configured',aff:checks.affiliate.state==='configured',checkedAt:new Date().toISOString()};
- if(detail)Object.assign(out,{checks,elapsedMs:Date.now()-start,backup:'Chưa xác minh bản sao lưu ngoài hệ thống; chức năng xuất JSON Admin gồm nội dung, thành viên, đơn hàng; không gồm file R2, ảnh media.'});
+ if(detail){
+  let sales;
+  try{const rows=(await e.DB.prepare("SELECT kind,id,data FROM records WHERE kind IN ('ebooks','classics') AND json_extract(data,'$.status')='published' ORDER BY updated DESC LIMIT 15").all()).results;sales=[];for(const row of rows){const d=JSON.parse(row.data),check=await saleReadiness(e,d);sales.push({kind:row.kind,id:row.id,title:d.title||'(Không tên)',...check})}}catch{sales=[]}
+  Object.assign(out,{checks,seo:await seoHealth(r,e),sales,elapsedMs:Date.now()-start,backup:'Backup JSON chỉ nhập nội dung thiếu, không ghi đè ID/đơn hàng và không gồm file R2. Cần sao lưu D1 và R2 thật trước khi deploy. Kiểm tra tối đa 15 ebook/sách cổ đã xuất bản mới nhất; webhook cần cấu hình trong payOS.'});
+ }
  return Response.json(out,{status:ok?200:503,headers:{'Cache-Control':'no-store'}});
 }
