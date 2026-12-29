@@ -1,1 +1,35 @@
-<!doctype html><html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="referrer" content="no-referrer"><title>Tài khoản · Mi on Mind</title><link rel="stylesheet" href="/account.css?v=20261229"></head><body><header class="account-header"><a class="logo" href="/">Mi On Mind<span>.</span><small>THE ART OF BECOMING YOURSELF</small></a><a class="home-link" href="/">← Trang chủ</a></header><main><section class="auth-shell" id="auth-shell"><aside class="auth-art"><img src="/editorial-reading.webp" alt="Một góc đọc sách yên tĩnh bên cửa sổ"><div><h2>Trang sách dành riêng cho mình.</h2><p>Khám phá, đọc và lưu lại những cuốn sách bạn yêu thích.</p></div></aside><div class="auth-form"><p class="eyebrow">MI ON MIND</p><h1>Chào mừng bạn</h1><p class="intro">Đăng nhập để mua ebook và truy cập thư viện cá nhân của bạn.</p><a class="google-button" id="login" href="/api/reader/login"><span class="google-mark" aria-hidden="true">G</span><span>Tiếp tục với Google</span></a><p class="note">Chưa có tài khoản? Tài khoản được tạo tự động khi đăng nhập lần đầu.</p><p class="status" id="msg" role="status" hidden></p><a class="back" href="/#mi-ebooks">Khám phá ebook của Mi →</a></div></section><section id="profile" hidden><div class="profile-heading"><div><p class="eyebrow">TÀI KHOẢN MI ON MIND</p><h1 id="greeting"></h1><p id="email"></p></div><button id="logout" type="button">Đăng xuất</button></div><section class="orders" id="library"><h2>Thư viện và đơn hàng</h2><div id="orders" aria-live="polite">Đang tải…</div></section><p id="profile-msg" role="status"></p><a href="/#mi-ebooks">Khám phá Ebook by Mi →</a></section></main><footer>Mi On Mind · Hiểu mình hơn, sống hạnh phúc hơn.</footer><script type="module" src="/account.js?v=20261229"></script></body></html>
+<!doctype html><html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><meta name="referrer" content="no-referrer"><title>Tài khoản · Mi on Mind</title><link rel="stylesheet" href="/account.css?v=5"></head><body><header class="account-header"><a class="logo" href="/">Mi On Mind<span>.</span><small>THE ART OF BECOMING YOURSELF</small></a><a class="home-link" href="/">← Trang chủ</a></header><main><section class="auth-shell" id="auth-shell"><aside class="auth-art"><img src="/editorial-reading.webp" alt="Một góc đọc sách yên tĩnh bên cửa sổ"><div><h2>Trang sách dành riêng cho mình.</h2><p>Khám phá, đọc và lưu lại những cuốn sách bạn yêu thích.</p></div></aside><div class="auth-form"><p class="eyebrow">MI ON MIND</p><h1>Chào mừng bạn</h1><p class="intro">Đăng nhập để mua ebook và truy cập thư viện cá nhân của bạn.</p><a class="google-button" id="login" href="/api/reader/login"><span class="google-mark" aria-hidden="true">G</span><span>Tiếp tục với Google</span></a><p class="note">Chưa có tài khoản? Tài khoản được tạo tự động khi đăng nhập lần đầu.</p><p class="status" id="msg" role="status" hidden></p><a class="back" href="/#mi-ebooks">Khám phá ebook của Mi →</a></div></section><section id="profile" class="dashboard" hidden>
+  <aside class="member-sidebar">
+    <div class="identity"><div class="avatar" id="avatar" aria-hidden="true"></div><div><strong id="sidebar-name"></strong><p>Thành viên Mi on Mind</p></div></div>
+    <nav id="member-nav" aria-label="Tài khoản">
+      <a href="#overview" data-view="overview"><span aria-hidden="true">⌂</span>Tổng quan</a>
+      <a href="#library" data-view="library"><span aria-hidden="true">▤</span>Thư viện của tôi</a>
+      <a href="#orders" data-view="orders"><span aria-hidden="true">▧</span>Đơn hàng</a>
+      <a href="#settings" data-view="settings"><span aria-hidden="true">○</span>Tài khoản</a>
+    </nav>
+    <div class="sidebar-divider"></div>
+    <nav aria-label="Khám phá Mi">
+      <a href="/thu-vien-sach"><span aria-hidden="true">▥</span>Khám phá sách ↗</a>
+      <a href="/#tests"><span aria-hidden="true">✧</span>Trắc nghiệm ↗</a>
+      <a href="/#personal"><span aria-hidden="true">✎</span>Nhật ký & IFS ↗</a>
+    </nav>
+    <button id="logout" type="button" class="logout">Đăng xuất</button>
+  </aside>
+  <div class="member-content">
+    <p class="member-crumb"><a href="/">Trang chủ</a> / Tài khoản</p>
+    <div class="member-view" data-panel="overview">
+      <section class="welcome"><div><h1 id="greeting"></h1><p>Chào mừng bạn trở lại không gian đọc và khám phá bản thân.</p><a class="member-cta" href="/thu-vien-sach">Khám phá thư viện →</a></div><img src="/editorial-reading.webp" alt=""></section>
+      <div class="stats" aria-label="Tổng quan tài khoản">
+        <a href="#library" class="stat"><span>Ebook của tôi</span><strong id="stat-books">—</strong><small>Xem thư viện →</small></a>
+        <a href="#orders" class="stat"><span>Đơn hàng</span><strong id="stat-orders">—</strong><small>Lịch sử mua sách →</small></a>
+        <a href="#orders" class="stat"><span>Chờ thanh toán</span><strong id="stat-pending">—</strong><small>Kiểm tra đơn hàng →</small></a>
+      </div>
+      <section class="member-card"><div class="member-heading"><h2>Thư viện của tôi</h2><a href="#library">Xem tất cả →</a></div><div id="overview-books" aria-live="polite">Đang tải…</div></section>
+      <div class="member-discover"><a href="/#tests"><div><h3>Khám phá bản thân</h3><p>Trắc nghiệm và những bài tự khám phá.</p><span>Khám phá →</span></div><img src="/editorial-forest.webp" alt=""></a><a href="/#personal"><div><h3>Góc của mình</h3><p>Nhật ký cảm xúc và bản đồ nội tâm.</p><span>Viết nhật ký →</span></div><img src="/editorial-mother.webp" alt=""></a></div>
+    </div>
+    <div class="member-view" data-panel="library" hidden><div class="member-heading"><div><h1>Thư viện của tôi</h1><p>Truy cập ebook đã thanh toán của bạn.</p></div><a class="member-cta" href="/collections.html?kind=ebooks">Khám phá ebook</a></div><section class="member-card"><div id="library-books" aria-live="polite">Đang tải…</div></section></div>
+    <div class="member-view" data-panel="orders" hidden><div class="member-heading"><div><h1>Đơn hàng</h1><p>Theo dõi các đơn ebook và trạng thái thanh toán.</p></div><button class="member-cta" id="refresh-orders" type="button">Tải lại</button></div><section class="member-card"><div id="orders-list" aria-live="polite">Đang tải…</div></section></div>
+    <div class="member-view" data-panel="settings" hidden><h1>Tài khoản</h1><section class="member-card account-details"><h2>Thông tin cá nhân</h2><dl><dt>Họ và tên</dt><dd id="account-name"></dd><dt>Email</dt><dd id="email"></dd><dt>Phương thức đăng nhập</dt><dd>Google</dd></dl><p>Thông tin được đồng bộ từ tài khoản Google của bạn.</p></section><section class="member-card"><h2>Ghi chép riêng tư</h2><p>Nhật ký và ghi chép IFS được lưu trên trình duyệt đang sử dụng, chưa đồng bộ giữa các thiết bị.</p><a href="/#personal">Mở góc của mình →</a></section></div>
+    <p id="profile-msg" role="status"></p>
+  </div>
+</section></main><footer>Mi On Mind · Hiểu mình hơn, sống hạnh phúc hơn.</footer><script type="module" src="/account.js?v=5"></script></body></html>
