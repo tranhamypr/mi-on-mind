@@ -1,3 +1,5 @@
+> **V5 Safe Admin:** đọc [HUONG-DAN-V5-SAFE-ADMIN.md](HUONG-DAN-V5-SAFE-ADMIN.md) trước khi cập nhật. Nội dung bên dưới là hướng dẫn lịch sử của bản V3; ưu tiên tài liệu V5.
+
 # Mi on Mind — Storefront & Web Health · 29/12/2026
 
 Bản cập nhật dành cho repository Mi on Mind đang hoạt động. Giữ nguyên thiết kế trang chủ gốc (logo, hero, ảnh, màu, bài viết, trắc nghiệm, tủ sách, AFF Master); thay header bằng một menu và thêm hai kệ ebook. Không có chuyên mục chăm sóc sức khỏe Mi Health.
