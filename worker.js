@@ -1,3 +1,4 @@
+import {artPage} from './src/art-pages.js';
 import {webHealth} from './src/web-health.js';
 import {readers} from './src/readers.js';
 import {commerce,saleCandidate} from './src/commerce.js';
@@ -6,7 +7,7 @@ import{aff}from'./src/aff.js';
 import {normalizeCatalog} from './public/catalog.js';
 import {publicPages} from './src/public-pages.js';
 import {contentAPI,CONTENT_KINDS,cleanObject} from './src/records.js';
-const kinds=['ebooks','classics','posts','books','products','tests','resources','categories','menus','sections','modules','journeys','library','planner','settings','videos'];
+const kinds=['ebooks','classics','posts','books','products','tests','resources','categories','menus','sections','modules','journeys','library','planner','settings','videos','art','artcategories'];
 const json=(x,status=200,headers={})=>Response.json(x,{status,headers:{'Cache-Control':'no-store',...headers}});
 const hex=b=>Array.from(new Uint8Array(b),x=>x.toString(16).padStart(2,'0')).join('');
 const digest=async s=>hex(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(s)));
@@ -16,6 +17,7 @@ async function auth(r,e){let t=cookie(r,'mom_admin');return t&&await e.DB.prepar
 function clean(kind,d){if(!d||typeof d!=='object'||Array.isArray(d))throw Error('Dữ liệu không hợp lệ');if(JSON.stringify(d).length>500000)throw Error('Nội dung quá lớn');return d;}
 export default {async fetch(r,e){const u=new URL(r.url),p=u.pathname;try{
 if(p.startsWith('/media/')){const m=await e.DB.prepare('SELECT mime,body FROM media WHERE id=?').bind(p.slice(7)).first();return m?new Response(new Uint8Array(m.body),{headers:{'Content-Type':m.mime,'X-Content-Type-Options':'nosniff','Cache-Control':'public,max-age=86400','Content-Disposition':m.mime==='application/pdf'?'attachment':'inline'}}):new Response('Not found',{status:404});}
+if(p==='/nghe-thuat'||p.startsWith('/nghe-thuat/'))return await artPage(r,e);
 if(!p.startsWith('/api/')){const page=await publicPages(r,e);return page||e.ASSETS.fetch(r);}
 if(!['/api/health','/api/admin/health'].includes(p)&&e.DB){try{await ensureSchema(e.DB)}catch(err){console.error('schema',err.message);return json({error:'D1 chưa có cấu trúc an toàn V5; dừng thao tác để bảo vệ dữ liệu. Kiểm tra Web Health.'},503)}}
 if(p.startsWith('/api/aff/'))return await aff(r,e,p);

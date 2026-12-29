@@ -31,7 +31,9 @@
       "/ebook/*",
       "/sach-co/*",
       "/sach/*",
-      "/san-pham/*"
+      "/san-pham/*",
+      "/nghe-thuat",
+      "/nghe-thuat/*"
     ],
     "html_handling": "none"
   },
