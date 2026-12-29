@@ -1,0 +1,3 @@
+# V5.3 – Video cùng Mi
+Deploy toàn bộ source như V5.2, giữ nguyên bindings D1/R2 và secrets. Không reset hoặc import lại database. Không cần migration mới.
+Admin > Basic Mode > Video theo chủ đề > tạo mới. Nhập tiêu đề, mô tả, chọn danh mục, dán URL YouTube/Shorts hoặc TikTok đầy đủ dạng @user/video/ID, nhập thứ tự (số nhỏ trước), chọn Xuất bản rồi lưu. Link TikTok rút gọn cần mở và sao chép URL đầy đủ. Trang chủ hiển thị mục Video cùng Mi sau chủ đề khi có video công khai. Bấm phát để tải trình nhúng; video bị nền tảng chặn nhúng có thể mở qua liên kết gốc. Không tự phát. Chưa kiểm thử trên Cloudflare thực tế.

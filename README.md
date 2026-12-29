@@ -1,3 +1,5 @@
+> **Khôi phục V5.2 full source sau khi upload nhầm:** đọc [HUONG-DAN-KHOI-PHUC-V5.2.md](HUONG-DAN-KHOI-PHUC-V5.2.md) trước. Đây là hướng dẫn ưu tiên cho gói full; các hướng dẫn patch/V3–V5 bên dưới có thể khác về cấu hình.
+
 > **V5 Safe Admin:** đọc [HUONG-DAN-V5-SAFE-ADMIN.md](HUONG-DAN-V5-SAFE-ADMIN.md) trước khi cập nhật. Nội dung bên dưới là hướng dẫn lịch sử của bản V3; ưu tiên tài liệu V5.
 
 # Mi on Mind — Storefront & Web Health · 29/12/2026

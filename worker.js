@@ -6,7 +6,7 @@ import{aff}from'./src/aff.js';
 import {normalizeCatalog} from './public/catalog.js';
 import {publicPages} from './src/public-pages.js';
 import {contentAPI,CONTENT_KINDS,cleanObject} from './src/records.js';
-const kinds=['ebooks','classics','posts','books','products','tests','resources','categories','menus','sections','modules','journeys','library','planner','settings'];
+const kinds=['ebooks','classics','posts','books','products','tests','resources','categories','menus','sections','modules','journeys','library','planner','settings','videos'];
 const json=(x,status=200,headers={})=>Response.json(x,{status,headers:{'Cache-Control':'no-store',...headers}});
 const hex=b=>Array.from(new Uint8Array(b),x=>x.toString(16).padStart(2,'0')).join('');
 const digest=async s=>hex(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(s)));

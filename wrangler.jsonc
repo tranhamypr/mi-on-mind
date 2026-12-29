@@ -41,5 +41,12 @@
       "database_name": "mi-on-mind-db",
       "database_id": "f078eee1-ed5b-4a52-a124-7c1c33c19b2a"
     }
+  ],
+  "keep_vars": true,
+  "r2_buckets": [
+    {
+      "binding": "EBOOKS",
+      "bucket_name": "mi-on-mind-ebooks"
+    }
   ]
 }
