@@ -1,0 +1,51 @@
+MỘC DƯỠNG — Admin SEO & Content Navigation 3.9
+Bản vá cộng dồn từ mocduong-main (1).zip, bao gồm Checkout 3.7 và Member 3.8.
+
+CẬP NHẬT GITHUB
+1. Giải nén ZIP. Chép public/ và src/ vào đúng thư mục gốc của repo Mộc Dưỡng,
+   thay thế file trùng. tests/ có thể upload để lưu các bài kiểm thử.
+2. Commit và push, chờ Cloudflare Worker deploy theo quy trình hiện có.
+3. Ctrl+F5, đăng nhập /admin, mở SEO & Analytics (cũng có lối tắt trong Website Health).
+4. Vào Bài viết và tạo/sửa một bài, chọn danh mục gợi ý hoặc danh mục đã tạo; nếu cần,
+   dùng + Thêm danh mục để lưu danh mục mới trên D1 mà không mất nội dung đang nhập.
+5. Kiểm tra /bai-viet, /library, /shop, /select và URL trang con của bài/sản phẩm.
+   Trong Admin, nút Xem trang xuất hiện với bài hoặc sản phẩm đã xuất bản.
+6. Kiểm tra /sitemap.xml, /robots.txt. Nếu cần cấu hình SEO, điền title, meta description,
+   GA4 của chính Mộc Dưỡng. Search Console: nhập giá trị content của thẻ HTML xác minh,
+   không phải toàn bộ thẻ, lưu rồi xác minh trực tiếp trên Google.
+
+NỘI DUNG
+- SEO & Analytics: kiểm tra HTML thật do Worker dựng (title, description, canonical,
+  robots, sitemap, Open Graph, JSON-LD, admin noindex, Search Console HTML tag).
+- Đo HTTP HTML trang chủ từ trình duyệt admin, kích thước, Cache-Control, viewport.
+  Không phải điểm Lighthouse hoặc tốc độ tải toàn trang. Ảnh >300 KiB: số ảnh công khai
+  có bản ghi trong kho R2, không phải số ảnh đã tải trong phiên.
+- Thống kê nội dung đã xuất bản (bài/ứng dụng/tài nguyên, Mộc Shop, Mộc Select),
+  mục thiếu tiêu đề, ảnh, mô tả; tối đa 40 dòng cảnh báo chi tiết.
+- Mục hệ thống/bảo mật chỉ cho biết binding/secret đã đặt và kết quả Web Health gần nhất.
+  Không hiển thị giá trị secret. Kết quả kiểm tra mới chạy riêng tại Website Health.
+- Đơn hàng, trạng thái PayOS, lần webhook gần đây; bộ đếm webhook thành công bắt đầu
+  từ bản 3.9 (số lượt xử lý, có thể gồm lần gửi lại) và bộ đếm 500 ghi nhận best-effort
+  từ 3.9, có thể thiếu nếu D1 lỗi. Không coi 0 là bằng chứng không bao giờ có lỗi.
+- GA4 lưu riêng, không ghi đè title, description, ảnh hoặc Search Console.
+- Danh mục gợi ý có sẵn cả khi D1 chưa có danh mục; bài lưu tên danh mục vào dữ liệu hiện có.
+  Danh mục tạo mới qua nút + Thêm danh mục được lưu D1. Không đổi các danh mục cũ.
+- Thêm menu Bài tập dưỡng sinh: bộ chọn lộ trình chỉ hiển thị nội dung kind=exercise
+  (và bản ghi cũ không có kind nhưng có method), tránh bài viết dài bị hiện nhầm.
+  Không tự đổi loại các bản ghi cũ.
+- /bai-viet: danh sách bài viết; /library: nội dung công khai, tìm kiếm lọc danh mục,
+  phân trang 12 mục. Trang chủ Tạp chí Mộc chỉ tối đa 4 bài, mô tả tối đa 150 ký tự.
+- /bai/{id}, /san-pham/{id}, /moc-select/{id}: trang con thật có title/meta/canonical riêng.
+  Mộc Select dùng liên kết tiếp thị, không tạo đơn trực tiếp. Các hash cũ vẫn được đọc.
+- Bài nháp, sản phẩm ẩn không đưa vào danh sách công khai và sitemap.
+- Toàn bộ checkout 3.7 và member 3.8 vẫn có trong patch.
+
+KHÔNG CẦN MIGRATION hay đổi ID D1, R2, PAYOS, Google OAuth hoặc webhook.
+Patch không thay wrangler.toml hay migrations; nếu repo đã thay đổi sau bản gốc,
+so sánh các file trước khi ghi đè. Không dùng GA4 của Dino cho Mộc.
+
+KIỂM THỬ
+npm test: 21/21 đạt; gồm D1 SQLite giả lập, SEO, trang con, danh mục, lọc bài,
+lưu GA4, bộ đếm, thanh toán PayOS và quyền tải. Kiểm tra JavaScript syntax đạt.
+Chưa chạy kiểm thử trình duyệt tương tác (Chromium binary thiếu), chưa tiếp cận
+website production; kiểm tra giao diện sau khi deploy và chạy Web Health.
