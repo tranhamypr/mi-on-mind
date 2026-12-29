@@ -1,4 +1,5 @@
-export const CONTENT_KINDS=['ebooks','classics','posts','books','products','tests','resources','categories','menus','sections','modules','journeys','library','planner','settings'];
+import {videoLink} from '../public/video-links.js';
+export const CONTENT_KINDS=['ebooks','classics','posts','books','products','tests','resources','categories','menus','sections','modules','journeys','library','planner','settings','videos','art','artcategories'];
 const J=(v,status=200)=>Response.json(v,{status,headers:{'Cache-Control':'no-store'}});
 const error=(message,status=400)=>{throw Object.assign(new Error(message),{status})};
 export const changed=r=>Number(r?.meta?.changes??r?.changes??0);
@@ -42,6 +43,10 @@ async function guardFile(e,k,previous,next){
  }
 }
 function validateChanges(k,next,patch,isNew){
+ if(k==='art'&&next.videoUrl&&!videoLink(next.videoUrl))error('Link video không hợp lệ');
+ if(k==='art'&&(isNew||Object.hasOwn(patch,'category')||patch.status==='published')&&next.status==='published'&&!/^[a-z0-9-]{1,100}$/.test(next.category||''))error('Chọn danh mục nghệ thuật');
+ if(k==='artcategories'&&(isNew||Object.hasOwn(patch,'category')||patch.status==='published')&&!/^[a-z0-9-]{1,100}$/.test(next.category||''))error('Nhập mã danh mục không dấu, dùng dấu gạch ngang');
+ if(k==='videos'&&(isNew||Object.hasOwn(patch,'videoUrl')||patch.status==='published')&&!videoLink(next.videoUrl))error('Nhập URL YouTube hoặc TikTok đầy đủ (không dùng link rút gọn TikTok).');
  if(isNew||Object.hasOwn(patch,'title'))if(!String(next.title||'').trim())error('Thiếu tiêu đề');
  if(Object.hasOwn(patch,'status')&&!['draft','published'].includes(next.status))error('Trạng thái không hợp lệ');
  if(['ebooks','classics'].includes(k)&&Object.hasOwn(patch,'price')&&next.price!==''&&next.price!==null&&(!Number.isSafeInteger(Number(next.price))||Number(next.price)<0))error('Giá phải là số nguyên VND không âm');

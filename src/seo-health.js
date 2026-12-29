@@ -1,3 +1,5 @@
+import {googleIntegrationStatus} from './google-integrations.js';
+import {findTopic,topicPath,TOPIC_BASE} from '../public/topics.js';
 import {detailPath} from '../public/catalog.js';
 import {publicPages,sitemapPaths} from './public-pages.js';
 const attr=(html,name)=>html.match(new RegExp('<meta[^>]+(?:name|property)="'+name+'"[^>]+content="([^"]+)"','i'))?.[1]||'';
@@ -28,10 +30,19 @@ export async function seoHealth(r,e){
   const rows=(await e.DB.prepare("SELECT kind,id,data FROM records WHERE kind IN ('posts','books','products','ebooks','classics')").all()).results.map(x=>({kind:x.kind,id:x.id,...JSON.parse(x.data)})).filter(x=>x.status==='published');
   const posts=rows.filter(x=>x.kind==='posts'),missing=posts.filter(x=>!String(x.seoTitle||'').trim()||!String(x.seoDescription||'').trim()),noImage=rows.filter(x=>!x.image);
   push('SEO bài viết',missing.length?'warning':'ok',`${posts.length} bài xuất bản; ${missing.length} bài chưa nhập đủ SEO title / description (đang dùng phương án tự động).`);
+   const unclassified=posts.filter(x=>!findTopic(x.category));
+   push('Danh mục bài viết',unclassified.length?'warning':'ok',`${posts.length-unclassified.length}/${posts.length} bài xuất bản thuộc 11 chủ đề; ${unclassified.length} bài chưa phân loại hoặc tên cũ chưa nhận diện.`);
+   const grouped=posts.find(x=>findTopic(x.category)),groupPath=grouped?topicPath(findTopic(grouped.category).slug):TOPIC_BASE,groupPage=await get(groupPath);
+   push('SEO trang chủ đề',groupPage.status===200&&!!attr(groupPage.text,'description')&&groupPage.text.includes('rel="canonical"')&&!!sitemap?.text.includes(groupPath)?'ok':'error','Trang danh mục có URL riêng, tiêu đề, description, canonical và sitemap; chỉ đưa chủ đề có bài công khai vào sitemap.');
+
   if(posts.length){article=await get('/bai-viet/'+encodeURIComponent(posts[0].id));push('URL bài viết',article.status===200&&!!attr(article.text,'description')?'ok':'error','Trang bài viết có URL riêng, HTML và meta mô tả.')}
   const detailKinds=[['ebooks','Ebook'],['classics','Sách cổ'],['books','Sách biên tập'],['products','Sản phẩm AFF']];
   for(const [kind,label] of detailKinds){const item=rows.find(x=>x.kind===kind);if(item){const path=detailPath(kind,item.id),page=await get(path);push('URL chi tiết '+label,page.status===200&&!!attr(page.text,'description')&&page.text.includes('rel="canonical"')&&!!sitemap?.text.includes(path)?'ok':'error','Kiểm tra HTTP, meta và URL có trong sitemap của một nội dung đã đăng.')}}
   push('Ảnh nội dung',noImage.length?'warning':'ok',`${noImage.length}/${rows.length} nội dung công khai chưa có ảnh; kiểm tra và bổ sung tại màn hình biên tập.`);
  }catch{push('SEO nội dung','error','Không đọc được dữ liệu đã xuất bản.')}
- return {checks:out,notice:'Kiểm tra kỹ thuật nội bộ, không phải dữ liệu Google Search Console, PageSpeed Insights hoặc xác minh website đã được lập chỉ mục.'};
+ const integrations=googleIntegrationStatus(e,home?.text||'');
+ for(const [name,x] of [['Google Analytics 4',integrations.analytics],['Google Search Console',integrations.searchConsole]]){
+   push(name,x.state==='missing'?'warning':x.state==='invalid'?'error':x.tagPresent?'ok':'error',x.state==='missing'?'Chưa cấu hình '+x.variable+'.':x.state==='invalid'?'Giá trị '+x.variable+' không đúng định dạng.':x.tagPresent?'Đã hiện thẻ trong HTML; chưa xác minh trên dịch vụ Google.':'Đã có cấu hình nhưng không tìm thấy thẻ trên trang chủ.');
+ }
+ return {checks:out,integrations,notice:'Kiểm tra kỹ thuật nội bộ, không phải dữ liệu Google Search Console, PageSpeed Insights hoặc xác minh website đã được lập chỉ mục.'};
 }
