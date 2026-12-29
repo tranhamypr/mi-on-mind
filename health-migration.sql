@@ -1,1 +1,2 @@
-CREATE TABLE IF NOT EXISTS health_entries (sub TEXT NOT NULL, day TEXT NOT NULL, mood INTEGER NOT NULL CHECK(mood BETWEEN 1 AND 5), note TEXT NOT NULL DEFAULT '', updated INTEGER NOT NULL, PRIMARY KEY(sub,day));
+-- Retired migration. No new reader-health table is created.
+-- Any data in an existing health_entries table is left unchanged.
