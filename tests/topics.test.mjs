@@ -36,3 +36,9 @@ h=await(await req('/bai-viet/parent')).text();assert.match(h,/href="\/bai-viet\/
 h=await(await req('/sitemap.xml')).text();assert.match(h,/bai-viet\/chu-de<\/loc>/);assert.match(h,/bai-viet\/chu-de\/lam-me-hanh-phuc/);assert.match(h,/bai-viet\/chu-de\/dao-phat/);assert.doesNotMatch(h,/bai-viet\/chu-de\/hon-nhan|draft-topic|trash-topic/);
 h=await(await req('/')).text();for(const t of TOPICS)assert.ok(h.includes('href="'+topicPath(t.slug)+'"'));assert.match(h,/href="\/bai-viet\/chu-de">Bài viết/);
 console.log('PASS V5.1: 11 shared topics, legacy categories and drafts retained, exact field differences, SSR topic lists/search, published-only content, breadcrumb, noindex empty/search, sitemap and homepage links.');
+
+insert.run('posts','full-article',JSON.stringify({title:'Full title',body:'Legacy full body',status:'published',category:'Làm mẹ'}));
+insert.run('products','aff-related',JSON.stringify({title:'Related AFF',link:'https://example.com/buy',status:'published',category:'Làm mẹ'}));
+insert.run('products','aff-hidden',JSON.stringify({title:'Hidden AFF',link:'https://example.com/hidden',status:'draft'}));
+h=await(await req('/bai-viet/full-article')).text();assert.match(h,/Legacy full body/);assert.match(h,/Related AFF/);assert.match(h,/rel="sponsored noopener noreferrer"/);assert.doesNotMatch(h,/Hidden AFF/);assert.ok(h.indexOf('Legacy full body')<h.indexOf('Related AFF'));
+console.log('PASS V5.6 article legacy body and published AFF fallback below content');
