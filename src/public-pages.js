@@ -18,7 +18,7 @@ export function sitemapPaths(){return ['/',TOPIC_BASE,libraryPath(),...Object.ke
 export function robotsText(origin){return `User-agent: *\nAllow: /\nDisallow: /api/\nDisallow: /admin/\nSitemap: ${origin}/sitemap.xml\n`}
 export function sitemapText(origin,extra=[]){return `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">${[...sitemapPaths(),...extra].map(p=>`<url><loc>${esc(origin+p)}</loc></url>`).join('')}</urlset>`}
 const readRecords=async e=>(await e.DB.prepare("SELECT kind,id,data FROM records WHERE kind IN ('books','products','posts','ebooks','classics')").all()).results.flatMap(row=>{try{const d=JSON.parse(row.data);return d.status==='published'?[{...d,id:row.id,kind:row.kind}]:[]}catch{return []}});
-const brand=`<header><div class="nav"><a class="brand" href="/">Mi On Mind<span>.</span><small>THE ART OF BECOMING YOURSELF</small></a><nav aria-label="Menu chính"><a href="${TOPIC_BASE}">Bài viết</a><a href="/#tests">Trắc nghiệm</a><a href="/thu-vien-sach" aria-current="page">Thư viện sách</a><a href="/collections.html?kind=ebooks">Ebook by Mi</a><a href="/nghe-thuat">Nghệ thuật</a><a class="account-link" href="/account.html">Tài khoản</a></nav></div></header>`;
+const brand=`<header><div class="nav"><a class="brand" href="/">Mi On Mind<span>.</span><small>THE ART OF BECOMING YOURSELF</small></a><nav aria-label="Menu chính"><a href="${TOPIC_BASE}">Bài viết</a><a href="/#tests">Trắc nghiệm</a><a href="/thu-vien-sach" >Thư viện sách</a><a href="/collections.html?kind=ebooks">Ebook by Mi</a><a href="/nghe-thuat">Nghệ thuật</a><a class="account-link" href="/account.html">Tài khoản</a></nav></div></header>`;
 const footer='<footer class="footer">Mi On Mind · Hiểu mình hơn, sống hạnh phúc hơn.</footer>';
 const wrap=(meta,content,google='')=>`<!doctype html><html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">${meta}${google}<link rel="stylesheet" href="/library.css?v=51"></head><body>${brand}<main class="wrap">${content}</main>${footer}<script type="module" src="/library.js?v=5"></script><script type="module" src="/detail.js?v=5"></script></body></html>`;
 function bookCard(b,origin){
@@ -69,13 +69,15 @@ export async function renderArticle(r,e,id){
  const all=await readRecords(e),x=all.find(b=>b.kind==='posts'&&b.id===id);
  if(!x)return new Response('Không tìm thấy bài viết',{status:404});
  const title=String(x.seoTitle||x.title+' | Mi on Mind').slice(0,150),desc=String(x.seoDescription||x.description||x.content||'').replace(/\s+/g,' ').slice(0,220);
- const paragraphs=String(x.content||x.description||'').split(/\n\s*\n|\n/).filter(Boolean);
- const cfg=x.affiliate||{},modes=Array.isArray(cfg.modes)?cfg.modes:[],ids=Array.isArray(cfg.ids)?cfg.ids:[];
- const selected=cfg.enabled&&modes.length?all.filter(b=>['books','products'].includes(b.kind)&&ids.includes(b.id)):[];
+ const raw=[x.content,x.body,x.bodyHtml,x.html,x.articleContent,x.fullContent,x.text].find(v=>typeof v==='string'&&v.trim()&&v.trim()!==String(x.title).trim());
+ const paragraphs=String(raw||'').split(/\n\s*\n|\n/).filter(Boolean);
+ const cfg=x.affiliate||{},ids=[...(Array.isArray(cfg.ids)?cfg.ids:[]),...(Array.isArray(x.bookIds)?x.bookIds:[])];
+ const eligible=all.filter(b=>['books','products'].includes(b.kind)&&safeUrl(b.link||b.shopee||b.tiktok,origin));
+ const topicKey=normalizeTopic(x.category),matches=b=>[b.category,b.subcategory,b.categorySlug].some(v=>topicKey&&(normalizeTopic(v)===topicKey||findTopic(v)?.slug&&findTopic(v)?.slug===findTopic(x.category)?.slug));
+ const selected=cfg.enabled===false?[]:[...eligible.filter(b=>ids.includes(b.id)),...eligible.filter(b=>!ids.includes(b.id)&&matches(b)),...eligible.filter(b=>!ids.includes(b.id)&&!matches(b))].slice(0,Math.max(4,eligible.filter(b=>ids.includes(b.id)).length));
  const block=rows=>rows.length?`<section class="related"><h2>Gợi ý từ Mi</h2><div class="cards">${rows.map(b=>bookCard(b,origin)).join('')}</div><p class="disclosure">Mi có thể nhận hoa hồng qua liên kết mua hàng.</p></section>`:'';
- const half=Math.ceil(paragraphs.length/2),split=Math.ceil(selected.length/2);
- const mid=cfg.pos==='middle'?selected:cfg.pos==='both'?selected.slice(0,split):[],bottom=cfg.pos==='middle'?[]:cfg.pos==='both'?selected.slice(split):selected;
- const image=safeUrl(x.image,origin),text=paragraphs.map((p,i)=>`<p>${esc(p)}</p>${i+1===half?block(mid):''}`).join('');
+ const bottom=selected;
+ const image=safeUrl(x.image,origin),text=paragraphs.length?paragraphs.map(p=>`<p>${esc(p)}</p>`).join(''):'<p class="article-pending">Nội dung đầy đủ đang được cập nhật.</p>';
  const topic=findTopic(x.category),topicLink=topic?topicPath(topic.slug):TOPIC_BASE;
  const html=`<div class="crumb"><a href="/">Trang chủ</a> / <a href="${TOPIC_BASE}">Bài viết</a>${topic?` / <a href="${topicLink}">${esc(topic.label)}</a>`:''}</div><article class="editorial-article"><h1>${esc(x.title)}</h1>${x.description&&x.description!==x.content?`<p class="lede">${esc(x.description)}</p>`:''}${image?`<img class="article-cover" src="${image}" alt="${esc(x.title)}">`:''}${text}${bottom.length?block(bottom):''}<p><a href="${topicLink}">← ${topic?'Đọc thêm về '+esc(topic.label):'Đọc thêm bài viết'}</a></p></article>`;
  return new Response(wrap(metaTags(title,desc,origin+path,origin),html,googleHead(e)),{headers:pageHeaders});
