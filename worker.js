@@ -1,3 +1,4 @@
+import {publicMedia,uploadMedia} from './src/media.js';
 import {artPage} from './src/art-pages.js';
 import {webHealth} from './src/web-health.js';
 import {readers} from './src/readers.js';
@@ -16,7 +17,7 @@ const cookie=(r,n)=>r.headers.get('Cookie')?.split(';').map(x=>x.trim()).find(x=
 async function auth(r,e){let t=cookie(r,'mom_admin');return t&&await e.DB.prepare('SELECT token FROM sessions WHERE token=? AND expires>?').bind(await digest(t),Date.now()).first();}
 function clean(kind,d){if(!d||typeof d!=='object'||Array.isArray(d))throw Error('Dữ liệu không hợp lệ');if(JSON.stringify(d).length>500000)throw Error('Nội dung quá lớn');return d;}
 export default {async fetch(r,e){const u=new URL(r.url),p=u.pathname;try{
-if(p.startsWith('/media/')){const m=await e.DB.prepare('SELECT mime,body FROM media WHERE id=?').bind(p.slice(7)).first();return m?new Response(new Uint8Array(m.body),{headers:{'Content-Type':m.mime,'X-Content-Type-Options':'nosniff','Cache-Control':'public,max-age=86400','Content-Disposition':m.mime==='application/pdf'?'attachment':'inline'}}):new Response('Not found',{status:404});}
+if(p.startsWith('/media/'))return await publicMedia(r,e);
 if(p==='/nghe-thuat'||p.startsWith('/nghe-thuat/'))return await artPage(r,e);
 if(!p.startsWith('/api/')){const page=await publicPages(r,e);return page||e.ASSETS.fetch(r);}
 if(!['/api/health','/api/admin/health'].includes(p)&&e.DB){try{await ensureSchema(e.DB)}catch(err){console.error('schema',err.message);return json({error:'D1 chưa có cấu trúc an toàn V5; dừng thao tác để bảo vệ dữ liệu. Kiểm tra Web Health.'},503)}}
@@ -33,7 +34,7 @@ if(p==='/api/event'&&r.method==='POST'){const d=await r.json();if(!['click','tes
 if(!await auth(r,e))return json({error:'Cần đăng nhập'},401);
 if(p==='/api/admin/health'&&r.method==='GET')return await webHealth(r,e,true);
 if(p==='/api/logout'){await e.DB.prepare('DELETE FROM sessions WHERE token=?').bind(await digest(cookie(r,'mom_admin'))).run();return json({ok:true},200,{'Set-Cookie':'mom_admin=; Path=/; Max-Age=0; Secure; HttpOnly; SameSite=Strict'});}
-if(p==='/api/upload'&&r.method==='POST'){const f=(await r.formData()).get('file');if(!f||f.size>900000||!['image/png','image/jpeg','image/webp','application/pdf'].includes(f.type))return json({error:'Chỉ PNG/JPG/WebP/PDF dưới 900 KB'},400);const id=crypto.randomUUID();await e.DB.prepare('INSERT INTO media VALUES (?,?,?)').bind(id,f.type,await f.arrayBuffer()).run();return json({url:'/media/'+id});}
+if(p==='/api/upload'&&r.method==='POST')return await uploadMedia(r,e);
 if(p==='/api/admin/members'&&r.method==='GET')return json((await e.DB.prepare("SELECT u.name,u.email,p.created,p.last_login,COUNT(o.code) orders,COALESCE(SUM(o.amount),0) spent,GROUP_CONCAT(o.title,'; ') books FROM reader_users u LEFT JOIN reader_profiles p ON p.sub=u.sub LEFT JOIN reader_orders a ON a.sub=u.sub LEFT JOIN ebook_orders o ON o.code=a.code AND o.status='PAID' GROUP BY u.sub ORDER BY p.created DESC").all()).results);
 if(p==='/api/metrics')return json((await e.DB.prepare('SELECT * FROM metrics ORDER BY day DESC LIMIT 500').all()).results);
 if(p==='/api/backup')return json({version:2,records:(await e.DB.prepare('SELECT kind,id,data FROM records').all()).results,revisions:(await e.DB.prepare('SELECT * FROM record_revisions').all()).results,drafts:(await e.DB.prepare('SELECT * FROM record_drafts').all()).results,orders:(await e.DB.prepare('SELECT code,title,amount,filekey,status,created,bookid FROM ebook_orders').all()).results,owners:(await e.DB.prepare('SELECT code,sub FROM reader_orders').all()).results,readers:(await e.DB.prepare('SELECT sub,email,name FROM reader_users').all()).results,orderKinds:(await e.DB.prepare('SELECT * FROM ebook_order_kinds').all()).results});
