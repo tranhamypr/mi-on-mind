@@ -2,7 +2,7 @@ import {googleConfig} from './google-integrations.js';
 import {schemaGaps} from './db.js';
 import {saleReadiness} from './commerce.js';
 import {seoHealth} from './seo-health.js';
-export const VERSION='2026.12.29-art-fix-v5.9';
+export const VERSION='2026.12.30-art-font-v5.12.1';
 export async function webHealth(r,e,detail=false){
  const start=Date.now(),checks={};
  const probe=async(key,fn)=>{try{checks[key]={state:await fn()?'ok':'missing'}}catch{checks[key]={state:'error'}}};
