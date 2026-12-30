@@ -49,7 +49,7 @@ export function previewContent(kind,data,heading='Xem trước · chưa xuất b
  d.innerHTML=`<div class="preview-top"><strong>${esc(heading)}</strong><button type="button" class="secondary" data-close>Đóng</button></div><div class="preview-layout ${reading||['books','products'].includes(kind)?'with-cover':''}">${im?`<img src="${im}" alt="Ảnh xem trước" loading="lazy">`:''}<article><small>${esc(data.category||kind)}</small><h2>${esc(data.title||'(Chưa đặt tên)')}</h2>${data.author?`<p>${esc(data.author)}</p>`:''}${data.description?`<p class="preview-description">${esc(data.description)}</p>`:''}${price?`<p class="preview-price">${esc(price)}</p>`:''}${display(data.content)}${data.source?`<p><strong>Nguồn:</strong> ${esc(data.source)}</p>`:''}${reading?`<p>PDF đầy đủ: ${data.fullKey?'Có liên kết R2 (cần kiểm tra khi lưu)':'Chưa liên kết'}</p>`:''}${kind==='tests'?`<p>Số câu hỏi: ${Array.isArray(data.questions)?data.questions.length:0}</p>${(Array.isArray(data.questions)?data.questions:[]).slice(0,10).map(q=>`<div><strong>${esc(q.text)}</strong><ul>${(q.options||[]).map(o=>`<li>${esc(o.label)}</li>`).join('')}</ul></div>`).join('')}`:''}<p class="note">Bản xem trước không thực hiện thanh toán, không đổi nội dung công khai.</p></article></div>`;
  document.body.append(d);d.querySelector('[data-close]').onclick=()=>d.close();d.addEventListener('close',()=>d.remove(),{once:true});d.showModal();
 }
-export function connectEditor({form,kind,record,id,draft,status,validate,onSaved}){
+export function connectEditor({form,kind,record,id,draft,status,validate,beforeSave,onSaved}){
  const creating=!record._version&&record._version!==0,baseVersion=creating?null:record._version;
  const path='admin/content/drafts/'+kind+'/'+id;
  const base=snapshot(form,kind);
@@ -81,6 +81,7 @@ export function connectEditor({form,kind,record,id,draft,status,validate,onSaved
    if(!await flush())throw Error('Không lưu được bản nháp. Tải lại/giải quyết xung đột trước khi lưu chính thức.');
    const patch=buildPatch(kind,base,snapshot(form,kind),creating),next=deepMerge(record,patch);
    if(!String(next.title||'').trim())throw Error('Thiếu tiêu đề');
+   if(beforeSave)await beforeSave({patch,next});
    if(kind==='tests'&&(creating||Object.hasOwn(patch,'questions')||Object.hasOwn(patch,'results')))validate(next);
    if(['books','products'].includes(kind))for(const key of ['link','shopee','tiktok'])if(Object.hasOwn(patch,key)&&patch[key]&&!/^https:\/\//i.test(patch[key]))throw Error('Link mua hàng phải bắt đầu bằng https://');
    if(record.fullKey&&Object.hasOwn(patch,'fullKey')&&patch.fullKey!==record.fullKey&&!confirm('Thay liên kết PDF đầy đủ? File cũ và đơn hàng đã mua vẫn được giữ.'))return;

@@ -1,8 +1,98 @@
-.mi-art{margin:42px auto;padding:28px;background:#f5f0e6;color:#344638;border-radius:12px;text-align:center}.art-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;margin:24px 0}.art-tile{display:grid;gap:12px;place-content:center;min-height:125px;padding:15px;background:#fffdf7;border:1px solid #d9cdb6;color:#344638;text-decoration:none;border-radius:8px}.art-tile span{font-size:38px;color:#92754c}.art-card{background:#fffdf7;padding:18px;border:1px solid #ded6c5;border-radius:8px;text-align:left;overflow-wrap:anywhere}.art-card img,.art-detail img{width:100%;height:auto;object-fit:contain}.art-detail{max-width:850px;margin:auto;text-align:left}.art-detail iframe{width:100%;aspect-ratio:16/9;border:0}.art-detail iframe.vertical{aspect-ratio:9/16;max-height:650px}.art-content{white-space:pre-wrap;line-height:1.8}.art-card a{color:#344638}@media(max-width:800px){.art-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:420px){.mi-art{padding:15px}.art-grid{gap:8px}}
+/* Local OFL fonts, full Vietnamese glyph coverage. No Google Fonts or system-font dependency. */
+@font-face{font-family:"Mi Art Serif";src:url("/art-fonts/lora-regular.ttf") format("truetype");font-style:normal;font-weight:400;font-display:swap}
+@font-face{font-family:"Mi Art Serif";src:url("/art-fonts/lora-italic.ttf") format("truetype");font-style:italic;font-weight:400;font-display:swap}
+@font-face{font-family:"Mi Art Sans";src:url("/art-fonts/work-sans-regular.ttf") format("truetype");font-style:normal;font-weight:400;font-display:swap}
+@font-face{font-family:"Mi Art Sans";src:url("/art-fonts/work-sans-bold.ttf") format("truetype");font-style:normal;font-weight:700;font-display:swap}
+/* Mi on Mind — editorial art gallery, V5.12.1. Scoped to art components. */
+.mi-art{--art-ink:#294238;--art-paper:#fffdf8;--art-line:#e4dbce;--art-muted:#6b7166;box-sizing:border-box;color:var(--art-ink);font-family:"Mi Art Sans","Noto Sans",Arial,sans-serif;line-height:1.6}
+.mi-art *, .mi-art *::before,.mi-art *::after{box-sizing:border-box}
+.mi-art h1,.mi-art h2,.mi-art h3,.mi-art a,.mi-art button,.mi-art strong{font-family:"Mi Art Sans","Noto Sans",Arial,sans-serif;letter-spacing:normal;font-variant-ligatures:normal}
+.mi-art h1,.mi-art h2,.mi-art h3{line-height:1.25;color:inherit}
+#mi-art.mi-art-home{margin:44px auto;padding:clamp(22px,3.3vw,38px);border:1px solid #e8e1d5;border-radius:22px;text-align:left;background:#fffdf8;box-shadow:0 18px 70px #372e1d09}
+.art-home-heading{display:flex;align-items:flex-end;justify-content:space-between;gap:22px;margin:0 0 27px;padding-bottom:21px;border-bottom:1px solid #d9ccba}
+.mi-art .art-home-heading h2{font-family:"Mi Art Serif","Noto Serif",Georgia,serif;margin:0;font-size:clamp(32px,4.5vw,55px);font-weight:400;line-height:1.27;letter-spacing:0;color:#273d34}
+.art-home-heading h2 em{font-family:"Mi Art Serif","Noto Serif",Georgia,serif;font-style:italic;font-weight:400;color:#986c47}
+.art-home-heading p{margin:10px 0 0;color:#706b5f;font-size:14px}
+.art-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;margin:24px 0}
+#mi-art .art-grid{margin:0}
+.art-tone-am-nhac{--tone:#33564e;--light:#e7efe7;--accent:#d2bc89}
+.art-tone-hoi-hoa{--tone:#986147;--light:#f4e4d4;--accent:#f6d8a7}
+.art-tone-opera{--tone:#723e50;--light:#f4e4e6;--accent:#efd1cd}
+.art-tone-kich{--tone:#455477;--light:#e5e9f4;--accent:#dce1f4}
+.art-tone-ballet{--tone:#9b6264;--light:#f6e7e4;--accent:#f8d5ce}
+.art-tone-dieu-khac{--tone:#646447;--light:#eeecd9;--accent:#e5d8a8}
+.art-tone-kien-truc{--tone:#405f75;--light:#e5edf0;--accent:#cfe4ef}
+.art-tone-truyen-thong{--tone:#8b5138;--light:#f5e3d1;--accent:#f3d6a4}
+/* One compressed local sprite, eight original category illustrations. Label still works without the image. */
+.art-tone-am-nhac{--photo-x:0%;--photo-y:0%;--gallery-accent:#92704b}
+.art-tone-hoi-hoa{--photo-x:33.333333%;--photo-y:0%;--gallery-accent:#8b7851}
+.art-tone-opera{--photo-x:66.666667%;--photo-y:0%;--gallery-accent:#843d47}
+.art-tone-kich{--photo-x:100%;--photo-y:0%;--gallery-accent:#a16b42}
+.art-tone-ballet{--photo-x:0%;--photo-y:100%;--gallery-accent:#a06a6d}
+.art-tone-dieu-khac{--photo-x:33.333333%;--photo-y:100%;--gallery-accent:#747351}
+.art-tone-kien-truc{--photo-x:66.666667%;--photo-y:100%;--gallery-accent:#54788b}
+.art-tone-truyen-thong{--photo-x:100%;--photo-y:100%;--gallery-accent:#9c5438}
+.mi-art .art-tile{position:relative;min-width:0;display:flex;flex-direction:column;align-items:stretch;justify-content:space-between;background:#fffdf8;border:1px solid #e5dbcc;border-radius:12px;overflow:hidden;text-decoration:none;color:#273d34;transition:transform .23s ease,box-shadow .23s ease;box-shadow:0 3px 12px #3b30210b;text-align:left}
+.mi-art .art-tile:hover{transform:translateY(-4px);box-shadow:0 14px 28px #3b30211f;text-decoration:none}
+.mi-art .art-tile:focus-visible,.mi-art a:focus-visible,.mi-art button:focus-visible{outline:3px solid #aa8051;outline-offset:3px}
+.art-tile-image{position:relative;display:grid;place-items:center;width:100%;aspect-ratio:4/3;overflow:hidden;background:var(--light,#e7efe7);isolation:isolate}
+.mi-art .art-tile .art-icon{position:relative;z-index:0;display:block;width:80px;height:80px;object-fit:contain;margin:auto}
+.art-tile-photo .art-tile-image::before{content:"";position:absolute;z-index:1;left:0;top:50%;transform:translateY(-50%);width:100%;aspect-ratio:1;background-image:url("/art-editorial-gallery.webp?v=512");background-size:400% 200%;background-position:var(--photo-x) var(--photo-y);background-repeat:no-repeat;pointer-events:none}
+.art-tile-photo .art-tile-image::after{content:"";position:absolute;z-index:2;inset:0;background:linear-gradient(180deg,transparent 68%,#2a211426);pointer-events:none}
+.art-tile-label{position:relative;display:flex;align-items:center;justify-content:space-between;gap:7px;min-height:66px;padding:12px 13px 12px 15px;background:#fffdf8;flex:1}
+.art-tile-label::before{position:absolute;content:"";left:0;top:0;bottom:0;width:4px;background:var(--gallery-accent,#92704b)}
+.mi-art .art-tile strong{font-family:"Mi Art Serif","Noto Serif",Georgia,serif;font-size:clamp(16px,1.5vw,20px);font-weight:400;line-height:1.42;letter-spacing:0;color:#273d34;overflow-wrap:anywhere}
+.art-tile-arrow{flex-shrink:0;display:grid;place-items:center;border-radius:50%;width:32px;height:32px;color:var(--gallery-accent,#92704b);background:#f3eee5;border:1px solid #e1d6c6;font-size:18px;line-height:1;transition:background .2s,color .2s}
+.art-tile:hover .art-tile-arrow{background:var(--gallery-accent,#92704b);color:#fff}
+.mi-art .art-discover{display:inline-flex;align-items:center;justify-content:center;gap:10px;flex-shrink:0;padding:10px 17px;border:1px solid #c1b6a4;border-radius:99px;background:#fffdf8;color:#36564a;font-size:13px;font-weight:700;text-decoration:none;white-space:nowrap;transition:background .2s,color .2s}
+.mi-art .art-discover span{font-size:18px;line-height:1}
+.mi-art .art-discover:hover{background:#36564a;border-color:#36564a;color:white}
+.mi-art.art-page{max-width:1250px;margin:20px auto 36px;padding:clamp(16px,3vw,32px);text-align:center;background:transparent}
+.art-crumb{text-align:left;font-size:13px;margin:0 0 18px;color:#68766c}
+.art-hero{padding:clamp(36px,6vw,72px) 18px;border-radius:18px;background:radial-gradient(ellipse at 80% 10%,#526f60 0%,transparent 65%),linear-gradient(120deg,#233d35,#314b40);color:#fffaf1}
+.mi-art .art-hero h1{font-weight:700;font-size:clamp(33px,5vw,53px);margin:0 0 12px;letter-spacing:0}
+.art-hero p{margin:0;color:#e6e9dc}
+.art-heading{text-align:center;margin:38px 0 20px}
+.mi-art .art-heading h1,.mi-art .art-heading h2{font-size:clamp(28px,4vw,42px);font-weight:700;margin:8px 0;letter-spacing:0}
+.art-heading small{letter-spacing:.08em;font-size:12px;color:#96674a}
+.art-heading p{margin:8px 0;color:#68766c}
+.art-filters,.art-actions{display:flex;justify-content:center;flex-wrap:wrap;gap:8px;margin:20px 0}
+.mi-art .art-filters a,.mi-art .art-actions button{border:1px solid #dcd6c9;background:#fffdf7;border-radius:99px;padding:8px 15px;color:var(--art-ink);font-size:13px;text-decoration:none;cursor:pointer}
+.mi-art .art-filters a[aria-current],.mi-art .art-filters a:hover{background:#33564e;border-color:#33564e;color:white}
+.art-works{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px;text-align:left}
+.mi-art .art-card{display:flex;flex-direction:column;min-width:0;border:1px solid var(--art-line);background:var(--art-paper);border-radius:13px;overflow:hidden;box-shadow:0 6px 18px #54462b0c;overflow-wrap:anywhere;text-align:left}
+.mi-art .art-cover{display:block;position:relative;padding:12px;background:var(--light,#eee8db);text-decoration:none}
+.mi-art .art-cover > img,.mi-art .art-related .art-card > img{display:block;width:100%;aspect-ratio:4/3;object-fit:contain;border-radius:5px;background:#fffdf6}
+.mi-art .art-no-image{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;width:100%;aspect-ratio:4/3;min-height:160px;padding:16px;color:var(--tone,#466051);background:radial-gradient(ellipse at 50% 0%,#fff9,transparent 75%),var(--light,#eee8db);border:1px dashed #0002;border-radius:7px;font-size:13px;text-align:center}
+.mi-art .art-placeholder-icon{width:72px;height:72px;max-height:none;object-fit:contain}
+.art-play{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);background:#24382be8;color:white;border-radius:50%;padding:12px 16px}
+.art-card-copy{padding:18px;display:flex;flex-direction:column;flex:1;align-items:flex-start}
+.art-card-copy small{display:inline-flex;align-self:flex-start;border-radius:5px;background:var(--light,#e7efe7);color:var(--tone,#33564e);font-weight:700;padding:4px 8px;font-size:12px}
+.mi-art .art-card-copy h3{font-size:21px;margin:12px 0 6px;font-weight:700;line-height:1.3}
+.art-card-copy p{line-height:1.65;margin:5px 0 13px;white-space:pre-line}
+.art-meta{font-size:13px;color:#776e5e}
+.mi-art .art-card-link{display:flex;align-items:center;gap:8px;margin-top:auto;padding-top:12px;color:#33564e;font-size:14px;font-weight:700;text-decoration:none}
+.mi-art .art-card-link:hover{text-decoration:underline}
+.art-detail{max-width:850px;margin:auto;text-align:left}
+.art-detail img{max-width:100%;height:auto}
+.art-frame{margin:0;padding:14px;border:1px solid #c9b78e;border-radius:9px;background:#e8dfca;box-shadow:0 8px 24px #3a30241a}
+.art-frame img{display:block;width:100%;max-height:75vh;object-fit:contain;background:#fffaf0}
+.art-detail iframe{width:100%;aspect-ratio:16/9;border:0;border-radius:10px}
+.art-detail iframe.vertical{aspect-ratio:9/16;max-height:650px}
+.art-content{white-space:pre-wrap;line-height:1.85}
+.art-facts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;border-block:1px solid #d8cdb6;padding:20px 0}
+.art-facts:empty{display:none}
+.art-facts dt{font-size:12px;color:#81765f}.art-facts dd{margin:4px 0;font-weight:700}
+.art-lede{font-size:20px;line-height:1.7}.art-video{text-align:center}
+.art-related{border-top:1px solid #d8cdb6;margin-top:35px;padding-top:20px}
+.mi-art .art-buy{display:inline-block;padding:8px 14px;border-radius:20px;background:#33564e;color:white}
+.art-zoom-dialog{max-width:95vw;max-height:95vh;background:#252c25;border:0;padding:12px;color:white}
+.art-zoom-dialog img{display:block;max-width:88vw;max-height:82vh;object-fit:contain}.art-zoom-dialog::backdrop{background:#000b}.art-zoom-dialog button{float:right;margin-bottom:8px}
+@media(max-width:850px){.art-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:13px}.art-works{grid-template-columns:repeat(2,minmax(0,1fr))}#mi-art.mi-art-home{padding:24px}.art-home-heading{align-items:flex-start;flex-direction:column;gap:14px;margin-bottom:18px;padding-bottom:16px}.art-tile-label{min-height:59px}}
+@media(max-width:520px){#mi-art.mi-art-home{padding:18px 12px;border-radius:15px}.art-grid{gap:10px;margin:18px 0}.art-tile-label{min-height:64px;padding:10px 9px 10px 12px}.mi-art .art-tile strong{font-size:16px}.art-tile-arrow{width:24px;height:24px;font-size:15px}.mi-art .art-discover{font-size:12px;padding:8px 13px}.art-works{grid-template-columns:1fr}.art-facts{gap:10px}}
+@media(prefers-reduced-motion:reduce){.mi-art .art-tile,.mi-art .art-discover,.art-tile-arrow{transition:none}}
 
-.art-tile{min-height:165px;border-radius:3px;transition:transform .2s,box-shadow .2s;background:linear-gradient(145deg,#fffdf7,#f8f2e6)}.art-tile:hover{transform:translateY(-3px);box-shadow:0 8px 20px #66512c18}.art-icon{width:96px;height:96px;margin:auto}.art-tile strong{font-weight:500}.mi-art h2{font-family:Georgia,serif;font-size:clamp(28px,4vw,42px)}
-.art-card img,.art-no-image{display:block;width:100%;aspect-ratio:4/3;object-fit:contain;background:#eee8db;border-radius:4px}.art-no-image{display:grid;place-items:center;color:#81765f;font-size:13px;text-align:center}.art-detail img{max-height:80vh;object-fit:contain}
-.art-page{max-width:1250px}.art-crumb{text-align:left;font-size:13px;margin-bottom:20px}.art-hero{background:linear-gradient(110deg,#25382de8,#344638bd),url('/art-gallery.svg') center/cover;color:#fffdf4;padding:clamp(42px,8vw,100px) 20px;border:1px solid #bca77d}.art-hero h1,.art-heading h1,.art-heading h2{font-family:Georgia,serif;font-weight:500;font-style:italic;font-size:clamp(32px,5vw,54px);margin:12px 0}.art-hero small,.art-heading small,.art-card-copy small{letter-spacing:.13em;color:#a58b60}.art-hero small{color:#e1cda7}.art-heading{text-align:center;margin:35px 0 22px}.art-works{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:22px;text-align:left}.art-works .art-card{padding:0;overflow:hidden;box-shadow:0 5px 18px #54462b0a}.art-cover{position:relative;display:block;background:#e9e1d0;padding:8px}.art-cover img{border-radius:0;object-fit:contain}.art-play{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);background:#24382bd9;color:white;border-radius:50%;padding:12px 16px}.art-card-copy{padding:18px}.art-card-copy h3{font-family:Georgia,serif;font-size:22px;margin:8px 0}.art-card-copy p{line-height:1.6}.art-meta{font-size:13px;color:#776e5e}.art-filters,.art-actions{display:flex;justify-content:center;flex-wrap:wrap;gap:8px;margin:20px 0}.art-filters a,.art-actions button{border:1px solid #d8cbb1;background:#fffdf6;border-radius:24px;padding:8px 15px;color:#344638;text-decoration:none;cursor:pointer}.art-filters a[aria-current],.art-buy{background:#344638;color:#fffdf6}.art-frame{margin:0;background:#bca477;padding:12px;border:4px double #806b46}.art-frame img{display:block;max-height:75vh;object-fit:contain;background:#eee8db}.art-facts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;border-block:1px solid #d8cdb6;padding:20px 0}.art-facts dt{font-size:12px;color:#81765f}.art-facts dd{margin:4px 0;font-weight:600}.art-lede{font-size:20px;line-height:1.7}.art-video{text-align:center}.art-related{border-top:1px solid #d8cdb6;margin-top:35px;padding-top:20px}.art-buy{display:inline-block;padding:8px 12px;border-radius:3px}.art-zoom-dialog{max-width:95vw;max-height:95vh;background:#252c25;border:0;padding:12px;color:white}.art-zoom-dialog img{display:block;max-width:88vw;max-height:82vh;object-fit:contain}.art-zoom-dialog::backdrop{background:#000b}.art-zoom-dialog button{float:right;margin-bottom:8px}@media(max-width:800px){.art-works{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:520px){.art-works{grid-template-columns:1fr}.art-facts{gap:10px}.art-icon{width:72px;height:72px}}
-
-/* Vietnamese typography: avoid mixed fallback glyphs. */
-.mi-art,.mi-art h1,.mi-art h2,.mi-art h3,.mi-art button,.mi-art a,.mi-art strong{font-family:Arial,"Noto Sans",sans-serif;letter-spacing:normal;font-kerning:normal;font-variant-ligatures:none}.mi-art h1,.mi-art h2,.mi-art h3{line-height:1.4}.art-card-copy h3{font-weight:600}.art-no-image{min-height:160px;padding:16px}.art-cover .art-no-image{aspect-ratio:4/3}
+/* Keep Vietnamese typography consistent across home, art listing and work detail. */
+.mi-art :is(p,small,dt,dd,figcaption,.art-crumb,.art-content,.art-meta,.art-no-image){font-family:"Mi Art Sans","Noto Sans",Arial,sans-serif}
+.mi-art .art-home-heading h2 em,.mi-art .art-tile strong{font-synthesis: none}
+.mi-art .art-home-heading h2,.mi-art .art-tile strong{font-kerning:normal;word-break:normal;text-transform:none}
