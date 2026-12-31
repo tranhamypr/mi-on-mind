@@ -30,7 +30,7 @@ export async function writeRecord(db,k,id,old,next){
  return await readRecord(db,k,id);
 }
 async function guardFile(e,k,previous,next){
- if(!['ebooks','classics'].includes(k))return;
+ if(!['ebooks','classics','resources'].includes(k))return;
  if(previous?.fullKey===next.fullKey)return;
  if(previous?.fullKey&&(!next.fullKey||typeof next.fullKey!=='string'))error('Không được làm rỗng liên kết PDF đầy đủ đã lưu. Hãy ẩn ebook nếu ngừng bán.');
  if(next.fullKey){
@@ -49,7 +49,7 @@ function validateChanges(k,next,patch,isNew){
  if(k==='videos'&&(isNew||Object.hasOwn(patch,'videoUrl')||patch.status==='published')&&!videoLink(next.videoUrl))error('Nhập URL YouTube hoặc TikTok đầy đủ (không dùng link rút gọn TikTok).');
  if(isNew||Object.hasOwn(patch,'title'))if(!String(next.title||'').trim())error('Thiếu tiêu đề');
  if(Object.hasOwn(patch,'status')&&!['draft','published'].includes(next.status))error('Trạng thái không hợp lệ');
- if(['ebooks','classics'].includes(k)&&Object.hasOwn(patch,'price')&&next.price!==''&&next.price!==null&&(!Number.isSafeInteger(Number(next.price))||Number(next.price)<0))error('Giá phải là số nguyên VND không âm');
+ if(['ebooks','classics','resources'].includes(k)&&Object.hasOwn(patch,'price')&&next.price!==''&&next.price!==null&&(!Number.isSafeInteger(Number(next.price))||Number(next.price)<0))error('Giá phải là số nguyên VND không âm');
  if(k==='tests'&&(isNew||Object.hasOwn(patch,'questions')||Object.hasOwn(patch,'results'))){
   if(!Array.isArray(next.questions)||!next.questions.length||next.questions.some(q=>!q.text||!Array.isArray(q.options)||q.options.length<2||q.options.some(o=>!o.label||!Number.isFinite(Number(o.score)))))error('Câu hỏi hoặc đáp án không hợp lệ');
   if(!Array.isArray(next.results)||!next.results.length||next.results.some(x=>!Number.isFinite(Number(x.min))||!Number.isFinite(Number(x.max))||Number(x.min)>Number(x.max)||!x.text))error('Kết quả trắc nghiệm không hợp lệ');
@@ -122,7 +122,7 @@ export async function contentAPI(r,e,p){
    if(!rev)error('Không tìm thấy phiên bản',404);
    next=JSON.parse(rev.data);if(next.status==='trash')error('Không thể phục hồi phiên bản nằm trong thùng rác');
    // Older revision with no PDF cannot silently disconnect an existing full file.
-   if(['ebooks','classics'].includes(k)&&before.fullKey&&!next.fullKey)next.fullKey=before.fullKey;
+   if(['ebooks','classics','resources'].includes(k)&&before.fullKey&&!next.fullKey)next.fullKey=before.fullKey;
    await guardFile(e,k,before,next);
   }else if(!action&&r.method==='DELETE'){
    if(trashed)return J({ok:true,id,_version:Number(row.version)});

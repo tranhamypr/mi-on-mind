@@ -2,7 +2,7 @@ import {artData} from './art-pages.js';
 import {artPath} from '../public/art-topics.js';
 import {googleHead} from './google-integrations.js';
 import {TOPICS,TOPIC_BASE,findTopic,topicPath,topicLabel,topicMatches,topicTiles,normalizeTopic} from '../public/topics.js';
-import {saleReadiness} from './commerce.js';
+import {saleReadiness,isFree} from './commerce.js';
 import {LIB,KIDS,FOLDERS,AGES,GENRES,libraryRows,libraryPath,ageSlug,detailPath,DETAIL_SEGMENTS,normalizeCatalog} from '../public/catalog.js';
 const esc=x=>String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const originOf=(r,e)=>{try{const o=new URL(e.PUBLIC_SITE_URL||r.url);return o.protocol==='https:'||o.hostname==='localhost'||o.hostname==='127.0.0.1'?o.origin:new URL(r.url).origin}catch{return new URL(r.url).origin}};
@@ -10,17 +10,17 @@ const safeUrl=(x,origin)=>{if(!x)return '';try{const u=new URL(x,origin);return 
 const HOME={title:'Mi On Mind — Hiểu mình, thương mình',description:'Mi on Mind: đọc sách, khám phá bản thân, chăm sóc đời sống tinh thần và nuôi dạy con.'};
 const collections={ebooks:{title:'Ebook by Mi | Mi on Mind',description:'Khám phá ebook do Mi viết, đọc thử miễn phí và mua bản đầy đủ.'},classics:{title:'Sách Cổ Tinh Hoa | Mi on Mind',description:'Khám phá sách cổ, nguyên tác và bản dịch có ghi nguồn của Mi on Mind.'}};
 const pageHeaders={'Content-Type':'text/html; charset=utf-8','Cache-Control':'public, max-age=60'};
-const privatePaths=['/account.html','/checkout.html','/admin.html','/health.html'];
+const privatePaths=['/account.html','/checkout.html','/admin.html','/health.html','/don-sach-cu.html','/tra-cuu-don.html'];
 export function metaTags(title,description,canonical,origin,noindex=false){
  return `<title>${esc(title)}</title><meta name="description" content="${esc(description)}"><meta name="robots" content="${noindex?'noindex,follow':'index,follow'}"><link rel="canonical" href="${esc(canonical)}"><meta property="og:type" content="website"><meta property="og:site_name" content="Mi on Mind"><meta property="og:title" content="${esc(title)}"><meta property="og:description" content="${esc(description)}"><meta property="og:url" content="${esc(canonical)}"><meta property="og:image" content="${esc(origin+'/editorial-reading.webp')}"><meta name="twitter:card" content="summary_large_image">`;
 }
-export function sitemapPaths(){return ['/',TOPIC_BASE,libraryPath(),...Object.keys(FOLDERS).map(k=>libraryPath(k)),...AGES.map(a=>libraryPath(KIDS,a)),'/collections.html?kind=ebooks','/collections.html?kind=classics']}
+export function sitemapPaths(){return ['/','/sach-cu-cua-my.html',TOPIC_BASE,libraryPath(),...Object.keys(FOLDERS).map(k=>libraryPath(k)),...AGES.map(a=>libraryPath(KIDS,a)),'/collections.html?kind=ebooks','/collections.html?kind=classics']}
 export function robotsText(origin){return `User-agent: *\nAllow: /\nDisallow: /api/\nDisallow: /admin/\nSitemap: ${origin}/sitemap.xml\n`}
 export function sitemapText(origin,extra=[]){return `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">${[...sitemapPaths(),...extra].map(p=>`<url><loc>${esc(origin+p)}</loc></url>`).join('')}</urlset>`}
-const readRecords=async e=>(await e.DB.prepare("SELECT kind,id,data FROM records WHERE kind IN ('books','products','posts','ebooks','classics')").all()).results.flatMap(row=>{try{const d=JSON.parse(row.data);return d.status==='published'?[{...d,id:row.id,kind:row.kind}]:[]}catch{return []}});
+const readRecords=async e=>(await e.DB.prepare("SELECT kind,id,data FROM records WHERE kind IN ('books','products','posts','ebooks','classics','resources')").all()).results.flatMap(row=>{try{const d=JSON.parse(row.data);return d.status==='published'?[{...d,id:row.id,kind:row.kind}]:[]}catch{return []}});
 const brand=`<header><div class="nav"><a class="brand" href="/">Mi On Mind<span>.</span><small>THE ART OF BECOMING YOURSELF</small></a><nav aria-label="Menu chính"><a href="${TOPIC_BASE}">Bài viết</a><a href="/#tests">Trắc nghiệm</a><a href="/thu-vien-sach" >Thư viện sách</a><a href="/collections.html?kind=ebooks">Ebook by Mi</a><a href="/nghe-thuat">Nghệ thuật</a><a class="account-link" href="/account.html">Tài khoản</a></nav></div></header>`;
 const footer='<footer class="footer">Mi On Mind · Hiểu mình hơn, sống hạnh phúc hơn.</footer>';
-const wrap=(meta,content,google='')=>`<!doctype html><html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">${meta}${google}<link rel="stylesheet" href="/library.css?v=51"></head><body>${brand}<main class="wrap">${content}</main>${footer}<script type="module" src="/library.js?v=5"></script><script type="module" src="/detail.js?v=5"></script></body></html>`;
+const wrap=(meta,content,google='')=>`<!doctype html><html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">${meta}${google}<link rel="stylesheet" href="/library.css?v=51"></head><body>${brand}<main class="wrap">${content}</main>${footer}<script type="module" src="/library.js?v=5"></script><script type="module" src="/detail.js?v=5131"></script></body></html>`;
 function bookCard(b,origin){
  const image=safeUrl(b.image,origin),target=safeUrl(b.link||b.shopee||b.tiktok,origin);
  const link=detailPath(b.recordKind||b.kind||'products',b.id);
@@ -86,26 +86,27 @@ export async function renderDetail(r,e,kind,id){
  if(!Object.hasOwn(DETAIL_SEGMENTS,kind)||kind==='posts'||!(/^[\w-]{1,100}$/).test(id))return new Response('Không tìm thấy nội dung',{status:404});
  const row=await e.DB.prepare('SELECT data FROM records WHERE kind=? AND id=?').bind(kind,id).first();
  const raw=row&&JSON.parse(row.data);if(!raw||raw.status!=='published')return new Response('Không tìm thấy nội dung',{status:404});
- const x=['books','products'].includes(kind)?normalizeCatalog(raw,kind):raw,origin=originOf(r,e),path=detailPath(kind,id),digital=['ebooks','classics'].includes(kind);
+ const x=['books','products'].includes(kind)?normalizeCatalog(raw,kind):raw,origin=originOf(r,e),path=detailPath(kind,id),digital=['ebooks','classics','resources'].includes(kind);
  const title=String(x.seoTitle||x.title+' | Mi on Mind').slice(0,150),desc=String(x.seoDescription||x.description||x.content||x.title||'').replace(/\s+/g,' ').slice(0,220);
- const image=safeUrl(x.image,origin),preview=digital?safeUrl(x.preview,origin):'',external=safeUrl(x.link||x.shopee||x.tiktok,origin);
+ const image=safeUrl(x.image,origin),preview=digital&&!isFree(raw)?safeUrl(x.preview,origin):'',external=safeUrl(x.link||x.shopee||x.tiktok,origin);
  const price=x.price!==null&&x.price!==undefined&&x.price!==''&&Number.isFinite(Number(x.price))?Number(x.price).toLocaleString('vi-VN')+' đ':'';
- const dest=digital?'/collections.html?kind='+kind:x.catalogType==='book'?libraryPath(x.categorySlug||''):'/#products',label=digital?(kind==='ebooks'?'Ebook by Mi':'Sách Cổ Tinh Hoa'):x.catalogType==='book'?'Thư viện sách':'Những món đồ Mi dùng';
- const ready=digital?await saleReadiness(e,raw):null;
- const actions=digital?`<div class="detail-actions">${ready.ready?`<button class="primary" type="button" data-detail-buy="${esc(id)}" data-kind="${kind}">Mua ebook</button>`:'<span class="unavailable">Chưa mở bán trực tuyến</span>'}${preview?`<a class="detail-secondary" href="${preview}" target="_blank" rel="noopener noreferrer">Đọc thử ↗</a>`:''}<a class="detail-secondary" href="/account.html#library">Sách đã mua</a></div><p id="detail-notice" role="status">${ready.ready?'Thanh toán qua payOS. Ebook đầy đủ được cấp sau khi thanh toán thành công.':esc(ready.message)}</p>`:`<div class="detail-actions">${external?`<a class="primary" href="${external}" target="_blank" rel="sponsored noopener noreferrer" data-click="${esc(id)}">Xem nơi mua ↗</a>`:'<span class="unavailable">Chưa có liên kết mua</span>'}</div><p class="disclosure">Giá chỉ mang tính tham khảo. Mi có thể nhận hoa hồng qua liên kết tiếp thị.</p>`;
+ const dest=digital?(kind==='resources'?'/#resources':'/collections.html?kind='+kind):x.catalogType==='book'?libraryPath(x.categorySlug||''):'/#products',label=digital?(kind==='resources'?'Tài liệu':kind==='ebooks'?'Ebook by Mi':'Sách Cổ Tinh Hoa'):x.catalogType==='book'?'Thư viện sách':'Những món đồ Mi dùng';
+ const free=digital&&isFree(raw),freeReady=free&&typeof raw.fullKey==='string'&&!!raw.fullKey;
+ const ready=digital&&!free?await saleReadiness(e,raw):null;
+ const actions=digital?`<div class="detail-actions">${freeReady?`<button class="primary" type="button" data-detail-free="${esc(id)}" data-kind="${kind}">Đăng nhập Google để tải miễn phí</button>`:ready?.ready?`<button class="primary" type="button" data-detail-buy="${esc(id)}" data-kind="${kind}">${kind==='resources'?'Mua tài liệu':'Mua ebook'} · PayOS</button>`:'<span class="unavailable">Chưa mở bán trực tuyến</span>'}${preview?`<a class="detail-secondary" href="${preview}" target="_blank" rel="noopener noreferrer">Đọc thử ↗</a>`:''}<a class="detail-secondary" href="/tra-cuu-don.html">Tra cứu đơn / tải lại</a></div><p id="detail-notice" role="status">${free?(freeReady?'Tải miễn phí sau khi đăng nhập Google.':'Tài liệu chưa được liên kết file riêng tư.'):ready?.ready?'Thanh toán qua PayOS, không cần đăng nhập. Tải PDF sau khi thanh toán thành công.':esc(ready?.message)}</p>`:`<div class="detail-actions">${external?`<a class="primary" href="${external}" target="_blank" rel="sponsored noopener noreferrer" data-click="${esc(id)}">Xem nơi mua ↗</a>`:'<span class="unavailable">Chưa có liên kết mua</span>'}</div><p class="disclosure">Giá chỉ mang tính tham khảo. Mi có thể nhận hoa hồng qua liên kết tiếp thị.</p>`;
  const content=String(x.content||'').split(/\n+/).filter(Boolean).map(t=>`<p>${esc(t)}</p>`).join('');
  const html=`<div class="crumb"><a href="/">Trang chủ</a> / <a href="${esc(dest)}">${esc(label)}</a> / ${esc(x.title)}</div><article class="detail-page"><div class="detail-grid"><div class="detail-cover">${image?`<img src="${image}" alt="Ảnh ${esc(x.title)}" width="380" height="460">`:`<div class="placeholder">${esc(x.title)}</div>`}</div><section class="detail-copy"><small>${esc(x.category||label)}</small><h1>${esc(x.title)}</h1>${x.author?`<p class="detail-author">Tác giả: ${esc(x.author)}</p>`:''}${x.kidAges?.length?`<p class="detail-age">Độ tuổi: ${esc(x.kidAges.join(', '))} tuổi</p>`:''}${x.kidGenres?.length?`<p>Thể loại: ${esc(x.kidGenres.join(', '))}</p>`:''}${price?`<p class="detail-price">${esc(price)}</p>`:''}${x.description?`<p class="detail-lede">${esc(x.description)}</p>`:''}${actions}</section></div>${content||x.source?`<section class="detail-description"><h2>Giới thiệu</h2>${content}${x.source?`<p><strong>Nguồn:</strong> ${esc(x.source)}</p>`:''}</section>`:''}<a class="detail-secondary" href="${esc(dest)}">← Quay lại ${esc(label)}</a></article>`;
  return new Response(wrap(metaTags(title,desc,origin+path,origin),html,googleHead(e)),{headers:digital?{'Content-Type':'text/html; charset=utf-8','Cache-Control':'no-store'}:pageHeaders});
 }
 async function staticPage(r,e,p,origin){
- const u=new URL(r.url),isPrivate=privatePaths.includes(p),kind=u.searchParams.get('kind')==='classics'?'classics':'ebooks',isCollection=p==='/collections.html';
+ const u=new URL(r.url),isPrivate=privatePaths.includes(p),kind=u.searchParams.get('kind')==='classics'?'classics':'ebooks',isCollection=p==='/collections.html',used=p==='/sach-cu-cua-my.html';
  const asset=await e.ASSETS.fetch(new Request(origin+(p==='/'?'/index.html':p),{method:'GET'}));if(!asset.ok)return asset;
- let html=await asset.text();const m=isCollection?collections[kind]:HOME;
- const canonical=origin+(isCollection?'/collections.html?kind='+kind:isPrivate?p:'/');
+ let html=await asset.text();const m=isCollection?collections[kind]:used?{title:"Sách Cũ Của My | Mi on Mind",description:"Tủ sách cũ của My theo thể loại và tình trạng sách."}:HOME;
+ const canonical=origin+(isCollection?'/collections.html?kind='+kind:isPrivate||used?p:'/');
  if(p==='/')html=html.replace('<div class="topic-grid" id="topic-grid"></div>',`<div class="topic-grid" id="topic-grid">${topicTiles()}</div>`);
  if(!isPrivate){html=html.replace(/<title>[\s\S]*?<\/title>/i,'').replace(/<meta\s+name="description"[^>]*>/gi,'').replace('</head>',metaTags(m.title,m.description,canonical,origin)+'</head>');if(isCollection)html=html.replace('<h1 id="shelf-title"></h1>',`<h1 id="shelf-title">${kind==='classics'?'Sách Cổ Tinh Hoa':'Ebook by Mi'}</h1>`).replace('<p id="shelf-description"></p>',`<p id="shelf-description">${esc(m.description)}</p>`)}
  else if(!/<meta[^>]+name="robots"/i.test(html))html=html.replace('</head>','<meta name="robots" content="noindex,nofollow"></head>');
- if(!isPrivate)html=html.replace('</head>',googleHead(e,p==='/')+'</head>');
+ if(!isPrivate&&!(used&&u.searchParams.has('id')))html=html.replace('</head>',googleHead(e,p==='/')+'</head>');
  return new Response(html,{headers:{...pageHeaders,...(isPrivate?{'Cache-Control':'private,no-store','X-Robots-Tag':'noindex, nofollow','Referrer-Policy':'no-referrer'}:{})}});
 }
 export async function publicPages(r,e){
@@ -118,9 +119,9 @@ export async function publicPages(r,e){
  if(p==='/robots.txt')return new Response(robotsText(origin),{headers:{'Content-Type':'text/plain; charset=utf-8','Cache-Control':'public,max-age=300'}});
  if(p===TOPIC_BASE||p.startsWith(TOPIC_BASE+'/')){try{return await renderPostTopics(r,e,p===TOPIC_BASE?'':p.slice(TOPIC_BASE.length+1))}catch{return new Response('Không tải được danh mục bài viết',{status:503})}}
  if(p.startsWith('/bai-viet/')){try{return await renderArticle(r,e,decodeURIComponent(p.slice(10)))}catch{return new Response('Không tải được bài viết',{status:503})}}
- const detail=p.match(/^\/(ebook|sach-co|sach|san-pham)\/([\w-]{1,100})$/);
+ const detail=p.match(/^\/(ebook|sach-co|sach|san-pham|tai-lieu)\/([\w-]{1,100})$/);
  if(detail){try{return await renderDetail(r,e,Object.keys(DETAIL_SEGMENTS).find(k=>DETAIL_SEGMENTS[k]===detail[1]),detail[2])}catch{return new Response('Không tải được nội dung',{status:503})}}
  if(p==='/sitemap.xml'){let records;try{records=await readRecords(e)}catch{return new Response('Không tải được sitemap',{status:503})}const extra=records.filter(x=>Object.hasOwn(DETAIL_SEGMENTS,x.kind)&&/^[\w-]{1,100}$/.test(x.id)).map(x=>detailPath(x.kind,x.id));try{const a=await artData(e);extra.push('/nghe-thuat',...a.cats.map(x=>artPath(x[0])),...a.works.filter(x=>a.cats.some(c=>c[0]===x.category)).map(x=>artPath(x.category,x.id)))}catch{}extra.push(...TOPICS.filter(t=>records.some(x=>x.kind==='posts'&&topicMatches(x.category,t.slug))).map(t=>topicPath(t.slug)));return new Response(sitemapText(origin,extra),{headers:{'Content-Type':'application/xml; charset=utf-8','Cache-Control':'public,max-age=300'}});}
- if(p==='/'||p==='/collections.html'||privatePaths.includes(p))return staticPage(r,e,p,origin);
+ if(p==='/'||p==='/collections.html'||p==='/sach-cu-cua-my.html'||privatePaths.includes(p))return staticPage(r,e,p,origin);
  return null;
 }
