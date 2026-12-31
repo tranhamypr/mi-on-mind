@@ -1,8 +1,9 @@
+import {physical,physicalWebhook,reconcileExpiredPhysical,PHYSICAL_PREFIX} from './src/physical.js';
 import {publicMedia,uploadMedia} from './src/media.js';
 import {artPage} from './src/art-pages.js';
 import {webHealth} from './src/web-health.js';
 import {readers} from './src/readers.js';
-import {commerce,saleCandidate} from './src/commerce.js';
+import {commerce,saleCandidate,isFree} from './src/commerce.js';
 import{ensureSchema}from'./src/db.js';
 import{aff}from'./src/aff.js';
 import {normalizeCatalog} from './public/catalog.js';
@@ -16,20 +17,21 @@ const random=()=>hex(crypto.getRandomValues(new Uint8Array(32)));
 const cookie=(r,n)=>r.headers.get('Cookie')?.split(';').map(x=>x.trim()).find(x=>x.startsWith(n+'='))?.slice(n.length+1);
 async function auth(r,e){let t=cookie(r,'mom_admin');return t&&await e.DB.prepare('SELECT token FROM sessions WHERE token=? AND expires>?').bind(await digest(t),Date.now()).first();}
 function clean(kind,d){if(!d||typeof d!=='object'||Array.isArray(d))throw Error('Dữ liệu không hợp lệ');if(JSON.stringify(d).length>500000)throw Error('Nội dung quá lớn');return d;}
-export default {async fetch(r,e){const u=new URL(r.url),p=u.pathname;try{
+export default {async scheduled(event,e,ctx){ctx.waitUntil(reconcileExpiredPhysical(e));},async fetch(r,e){const u=new URL(r.url),p=u.pathname;try{
 if(p.startsWith('/media/'))return await publicMedia(r,e);
 if(p==='/nghe-thuat'||p.startsWith('/nghe-thuat/'))return await artPage(r,e);
 if(!p.startsWith('/api/')){const page=await publicPages(r,e);return page||e.ASSETS.fetch(r);}
 if(!['/api/health','/api/admin/health'].includes(p)&&e.DB){try{await ensureSchema(e.DB)}catch(err){console.error('schema',err.message);return json({error:'D1 chưa có cấu trúc an toàn V5; dừng thao tác để bảo vệ dữ liệu. Kiểm tra Web Health.'},503)}}
 if(p.startsWith('/api/aff/'))return await aff(r,e,p);
-if(p==='/api/commerce/webhook'&&r.method==='POST')return await commerce(r,e,p,auth);
+if(p==='/api/commerce/webhook'&&r.method==='POST'){const body=await r.clone().json();if(Number(body?.data?.orderCode)>=PHYSICAL_PREFIX)return await physicalWebhook(r,e);return await commerce(r,e,p,auth);}
 if(r.method!=='GET'&&r.headers.get('Origin')!==u.origin)return json({error:'Origin không hợp lệ'},403);
 if(p.startsWith('/api/reader/'))return await readers(r,e,p);
 if(p==='/api/health'&&r.method==='GET')return await webHealth(r,e);
 if(p.startsWith('/api/health/'))return json({error:'Endpoint đã ngừng sử dụng'},410);
+if(p.startsWith('/api/physical/'))return await physical(r,e,p,auth);
 if(p.startsWith('/api/commerce/'))return await commerce(r,e,p,auth);
 if(p==='/api/login'&&r.method==='POST'){const d=await r.json();if(!e.ADMIN_PASSWORD||e.ADMIN_PASSWORD.length<16)return json({error:'Chưa cấu hình ADMIN_PASSWORD tối thiểu 16 ký tự'},503);if(await digest(String(d.password))!==await digest(e.ADMIN_PASSWORD))return json({error:'Sai mật khẩu'},401);const t=random();await e.DB.prepare('DELETE FROM sessions WHERE expires<?').bind(Date.now()).run();await e.DB.prepare('INSERT INTO sessions VALUES (?,?)').bind(await digest(t),Date.now()+86400000).run();return json({ok:true},200,{'Set-Cookie':`mom_admin=${t}; Path=/; HttpOnly; Secure; SameSite=Strict; Max-Age=86400`});}
-if(p==='/api/public'){const rows=(await e.DB.prepare('SELECT kind,id,data FROM records').all()).results;const out={};for(const x of rows){let d=JSON.parse(x.data);if(x.kind==='health')continue;if(x.kind==='products'||x.kind==='books')d=normalizeCatalog(d,x.kind);if(['ebooks','classics'].includes(x.kind)){const source=d;d=Object.fromEntries(['title','description','author','content','image','price','preview','source','status','category'].map(k=>[k,source[k]]));d.available=saleCandidate(e,source);}if(d.status==='published'&&!(x.kind==='journeys'&&d.premium)&&x.kind!=='planner'&&x.kind!=='settings')(out[x.kind]??=[]).push({...d,id:x.id,recordKind:x.kind});}return Response.json(out,{headers:{'Cache-Control':'public,max-age=60'}});}
+if(p==='/api/public'){const rows=(await e.DB.prepare('SELECT kind,id,data FROM records').all()).results;const out={};for(const x of rows){let d=JSON.parse(x.data);if(x.kind==='health')continue;if(x.kind==='products'||x.kind==='books')d=normalizeCatalog(d,x.kind);if(['ebooks','classics','resources'].includes(x.kind)){const source=d;d=Object.fromEntries(['title','description','author','content','image','price','preview','source','status','category'].map(k=>[k,source[k]]));d.available=saleCandidate(e,source);d.free=isFree(source)&&typeof source.fullKey==='string'&&!!source.fullKey;if(d.free)delete d.preview;}if(d.status==='published'&&!(x.kind==='journeys'&&d.premium)&&x.kind!=='planner'&&x.kind!=='settings')(out[x.kind]??=[]).push({...d,id:x.id,recordKind:x.kind});}return Response.json(out,{headers:{'Cache-Control':'public,max-age=60'}});}
 if(p==='/api/event'&&r.method==='POST'){const d=await r.json();if(!['click','test','view'].includes(d.kind)||!/^[\w-]{1,100}$/.test(d.id))return json({error:'Invalid'},400);await e.DB.prepare('INSERT INTO metrics VALUES (?,?,?,1) ON CONFLICT(day,kind,id) DO UPDATE SET n=n+1').bind(new Date().toISOString().slice(0,10),d.kind,d.id).run();return json({ok:true});}
 if(!await auth(r,e))return json({error:'Cần đăng nhập'},401);
 if(p==='/api/admin/health'&&r.method==='GET')return await webHealth(r,e,true);

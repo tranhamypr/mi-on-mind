@@ -31,6 +31,10 @@
       "/ebook/*",
       "/sach-co/*",
       "/sach/*",
+      "/tai-lieu/*",
+      "/sach-cu-cua-my.html",
+      "/don-sach-cu.html",
+      "/tra-cuu-don.html",
       "/san-pham/*",
       "/nghe-thuat",
       "/nghe-thuat/*"
@@ -45,6 +49,7 @@
     }
   ],
   "keep_vars": true,
+  "triggers": {"crons":["*/5 * * * *"]},
   "r2_buckets": [
     {
       "binding": "EBOOKS",
