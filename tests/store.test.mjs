@@ -11,8 +11,13 @@ assert.equal((ebook.innerHTML.match(/class="store-card"/g)||[]).length,8);assert
 assert.ok(ebook.innerHTML.includes('&lt;script&gt;'));assert.ok(!ebook.innerHTML.includes('<script>'));assert.ok(ebook.innerHTML.includes('Đọc thử'));assert.ok(ebook.innerHTML.includes('/ebook/e0'));assert.ok(classic.innerHTML.includes('/sach-co/c'));assert.ok(!ebook.innerHTML.includes('data-buy='));
 await import('../public/detail.js?full');
 const button={dataset:{detailBuy:'e0',kind:'ebooks'},disabled:false};
-await handler({target:{closest:()=>button}});assert.equal(redirect,'/account.html');assert.equal(storage['mi-return-book'],'/ebook/e0');
-globalThis.fetch=async url=>Response.json(url==='/api/reader/me'?{user:{name:'Test'}}:{alreadyPurchased:true});await handler({target:{closest:()=>button}});assert.equal(redirect,'/account.html#library');
-globalThis.fetch=async url=>Response.json(url==='/api/reader/me'?{user:{name:'Test'}}:{needsReview:true,token:'test-token'});await handler({target:{closest:()=>button}});assert.equal(redirect,'/checkout.html?token=test-token');
+let posted;globalThis.fetch=async (url,opts)=>{assert.equal(url,'/api/commerce/create');posted=JSON.parse(opts.body);assert.match(posted.guestToken,/^[a-f0-9]{64}$/);return Response.json({token:posted.guestToken,checkoutUrl:'https://pay.payos.vn/web/mock'})};
+await handler({target:{closest:()=>button}});assert.equal(redirect,'/checkout.html?token='+posted.guestToken);
+const saved=new Map();globalThis.localStorage={getItem:k=>saved.get(k)||null,setItem:(k,v)=>saved.set(k,v),removeItem:k=>saved.delete(k),key:i=>[...saved.keys()][i],get length(){return saved.size}};
+await handler({target:{closest:()=>button}});assert.equal(redirect,'https://pay.payos.vn/web/mock');assert.ok([...saved.values()].includes(posted.guestToken));
+
+const free={dataset:{detailFree:'f0',kind:'resources'},disabled:false};
+globalThis.fetch=async url=>{assert.equal(url,'/api/reader/me');return Response.json({user:null})};
+await handler({target:{closest:()=>free}});assert.equal(redirect,'/account.html');assert.equal(storage['mi-return-book'],'/ebook/e0');
 globalThis.fetch=async()=>Response.json({});await import('../public/store.js?empty');assert.ok(ebook.innerHTML.includes('Chưa có ebook xuất bản'));assert.equal((ebook.innerHTML.match(/class="store-card"/g)||[]).length,0);
-console.log('PASS: catalog detail links, 8-item list, escaping, buyer login/owned/order-review routing, empty states.');
+console.log('PASS: catalog detail links, 8-item list, escaping, guest checkout and free login routing, empty states.');

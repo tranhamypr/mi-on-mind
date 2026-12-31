@@ -1,0 +1,16 @@
+// Local test only. Never deploy this fixture or use it with real credentials.
+import http from 'node:http';
+import {readFileSync,existsSync} from 'node:fs';
+import {resolve,extname} from 'node:path';
+import {DatabaseSync} from 'node:sqlite';
+import worker from '../worker.js';
+const db=new DatabaseSync(':memory:');db.exec(readFileSync(new URL('../schema.sql',import.meta.url),'utf8'));
+const DB={prepare(sql){const stmt=db.prepare(sql);const wrap=(args=[])=>({bind:(...a)=>wrap(a),first:async()=>stmt.get(...args)||null,all:async()=>({results:stmt.all(...args)}),run:async()=>stmt.run(...args)});return wrap()},batch:async stmts=>{db.exec('BEGIN');try{const res=await Promise.all(stmts.map(x=>x.run()));db.exec('COMMIT');return res}catch(e){db.exec('ROLLBACK');throw e}}};
+const root=resolve('public'),types={'.js':'text/javascript','.html':'text/html; charset=utf-8','.css':'text/css','.webp':'image/webp','.svg':'image/svg+xml','.ttf':'font/ttf'};
+const assets={fetch:async r=>{const path=resolve(root,'.'+new URL(r.url).pathname);if(!path.startsWith(root+'/')||!existsSync(path))return new Response('not found',{status:404});try{return new Response(readFileSync(path),{headers:{'Content-Type':types[extname(path)]||'application/octet-stream'}})}catch{return new Response('not found',{status:404})}}};
+const env={DB,ASSETS:assets,EBOOKS:{head:async()=>({}),get:async()=>({body:'%PDF-example'}),list:async()=>({objects:[]})},ADMIN_PASSWORD:'example-only-12345678',PAYOS_CLIENT_ID:'mock',PAYOS_API_KEY:'mock',PAYOS_CHECKSUM_KEY:'mock',GOOGLE_CLIENT_ID:'mock',GOOGLE_CLIENT_SECRET:'mock'};
+const provider=new Map(),native=fetch;globalThis.fetch=async(u,opts)=>{if(!String(u).startsWith('https://api-merchant.payos.vn'))return native(u,opts);if(opts.method==='POST'){const b=JSON.parse(opts.body),id=b.orderCode.toString(16).padStart(32,'0'),checkoutUrl='https://pay.payos.vn/web/'+id;provider.set(b.orderCode,{id,orderCode:b.orderCode,amount:b.amount,amountPaid:0,status:'PENDING',checkoutUrl});return Response.json({code:'00',data:{checkoutUrl,paymentLinkId:id,orderCode:b.orderCode,amount:b.amount,status:'PENDING'}})}return Response.json({code:'00',data:provider.get(Number(String(u).split('/').at(-1)))})};
+db.prepare('INSERT INTO records(kind,id,data) VALUES (?,?,?)').run('ebooks','paid-example',JSON.stringify({title:'Ebook thử nghiệm',price:9000,fullKey:'example',status:'published'}));
+db.prepare('INSERT INTO records(kind,id,data) VALUES (?,?,?)').run('resources','free-example',JSON.stringify({title:'Tài liệu thử nghiệm',price:0,fullKey:'example',status:'published'}));
+const server=http.createServer(async(req,res)=>{try{let chunks=[];for await(const c of req)chunks.push(c);const url='http://localhost:'+server.address().port+req.url,body=chunks.length?Buffer.concat(chunks):undefined,r=new Request(url,{method:req.method,headers:req.headers,...(body?{body,duplex:'half'}:{})});const p=new URL(url).pathname;let result;try{result=await worker.fetch(r,env)}catch{result=new Response('Server error',{status:500})}res.writeHead(result.status,Object.fromEntries(result.headers));res.end(Buffer.from(await result.arrayBuffer()))}catch(e){res.writeHead(500);res.end(e.message)}});
+server.listen(0,'127.0.0.1',()=>console.log(server.address().port));

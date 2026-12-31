@@ -32,7 +32,7 @@ r=await request('/api/reader/login');assert.equal(r.status,303);assert.match(r.h
 const authA={Cookie:'mi_reader=a'},authB={Cookie:'mi_reader=b'};
 let code,amount=5000,status='PENDING',paid=0,correctCode=true,payCreateCount=0;
 const realFetch=globalThis.fetch;
-globalThis.fetch=async(url,opts)=>{assert.match(String(url),/^https:\/\/api-merchant.payos.vn/);if(opts.method==='POST'){payCreateCount++;const body=JSON.parse(opts.body);assert.equal(body.amount,5000);code=body.orderCode;return Response.json({code:'00',data:{checkoutUrl:'https://pay.payos.vn/mock'}})}return Response.json({code:'00',data:{status,amount,amountPaid:paid,orderCode:correctCode?code:code+1}})};
+globalThis.fetch=async(url,opts)=>{assert.match(String(url),/^https:\/\/api-merchant.payos.vn/);if(opts.method==='POST'){payCreateCount++;const body=JSON.parse(opts.body);assert.equal(body.amount,5000);code=body.orderCode;return Response.json({code:'00',data:{orderCode:code,amount:body.amount,paymentLinkId:'a'.repeat(32),status:'PENDING',checkoutUrl:'https://pay.payos.vn/web/'+'a'.repeat(32)}})}return Response.json({code:'00',data:{id:'a'.repeat(32),status,amount,amountPaid:paid,orderCode:correctCode?code:code+1}})};
 const create=(headers={})=>request('/api/commerce/create',{method:'POST',headers:{Origin:origin,'Content-Type':'application/json',...headers},body:JSON.stringify({kind:'ebooks',id:'book-1',price:1})});
 r=await create();assert.equal(r.status,401);
 r=await create(authA);assert.equal(r.status,200);let order=await r.json();assert.ok(order.token);assert.equal(payCreateCount,1);
