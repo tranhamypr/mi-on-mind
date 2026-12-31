@@ -5,40 +5,7 @@
   "assets": {
     "directory": "./public",
     "binding": "ASSETS",
-    "run_worker_first": [
-      "/api/*",
-      "/media/*",
-      "/admin/*",
-      "/",
-      "/index.html",
-      "/thu-vien-sach",
-      "/thu-vien-sach/*",
-      "/kids.html",
-      "/robots.txt",
-      "/sitemap.xml",
-      "/collections.html",
-      "/account.html",
-      "/checkout.html",
-      "/admin.html",
-      "/health.html",
-      "/bai-viet/*",
-      "/admin",
-      "/account",
-      "/checkout",
-      "/collections",
-      "/health",
-      "/kids",
-      "/ebook/*",
-      "/sach-co/*",
-      "/sach/*",
-      "/tai-lieu/*",
-      "/sach-cu-cua-my.html",
-      "/don-sach-cu.html",
-      "/tra-cuu-don.html",
-      "/san-pham/*",
-      "/nghe-thuat",
-      "/nghe-thuat/*"
-    ],
+    "run_worker_first": true,
     "html_handling": "none"
   },
   "d1_databases": [
@@ -49,7 +16,11 @@
     }
   ],
   "keep_vars": true,
-  "triggers": {"crons":["*/5 * * * *"]},
+  "triggers": {
+    "crons": [
+      "*/5 * * * *"
+    ]
+  },
   "r2_buckets": [
     {
       "binding": "EBOOKS",

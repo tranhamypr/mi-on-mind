@@ -1,3 +1,4 @@
+import {launchGate} from './launch-gate.js';
 import {physical,physicalWebhook,reconcileExpiredPhysical,PHYSICAL_PREFIX} from './src/physical.js';
 import {publicMedia,uploadMedia} from './src/media.js';
 import {artPage} from './src/art-pages.js';
@@ -17,7 +18,9 @@ const random=()=>hex(crypto.getRandomValues(new Uint8Array(32)));
 const cookie=(r,n)=>r.headers.get('Cookie')?.split(';').map(x=>x.trim()).find(x=>x.startsWith(n+'='))?.slice(n.length+1);
 async function auth(r,e){let t=cookie(r,'mom_admin');return t&&await e.DB.prepare('SELECT token FROM sessions WHERE token=? AND expires>?').bind(await digest(t),Date.now()).first();}
 function clean(kind,d){if(!d||typeof d!=='object'||Array.isArray(d))throw Error('Dữ liệu không hợp lệ');if(JSON.stringify(d).length>500000)throw Error('Nội dung quá lớn');return d;}
-export default {async scheduled(event,e,ctx){ctx.waitUntil(reconcileExpiredPhysical(e));},async fetch(r,e){const u=new URL(r.url),p=u.pathname;try{
+const originalWorker = {async scheduled(event,e,ctx){ctx.waitUntil(reconcileExpiredPhysical(e));},async fetch(r,e){const u=new URL(r.url),p=u.pathname;try{
+if(e.SITE_MODE!=='public'&&!((p==='/api/commerce/webhook'&&r.method==='POST')||p.startsWith('/api/aff/'))){const g=await launchGate(r,e,'Mi on Mind','Đọc sâu hơn – Hiểu mình hơn.','#795687');if(g)return g;}
+
 if(p.startsWith('/media/'))return await publicMedia(r,e);
 if(p==='/nghe-thuat'||p.startsWith('/nghe-thuat/'))return await artPage(r,e);
 if(!p.startsWith('/api/')){const page=await publicPages(r,e);return page||e.ASSETS.fetch(r);}
@@ -51,3 +54,5 @@ if(p==='/api/restore'&&r.method==='POST'){
 if(p.startsWith('/api/records/')||p.startsWith('/api/admin/content/')){const response=await contentAPI(r,e,p);if(response)return response;}
 return json({error:'Không tìm thấy'},404);
 }catch(err){console.error(p,err.message);return json({error:'Không xử lý được yêu cầu'},400);}}};
+
+export default {...originalWorker,async fetch(r,e,ctx){const res=await originalWorker.fetch(r,e,ctx);if(e.SITE_MODE==='public')return res;const h=new Headers(res.headers);h.set('Cache-Control','no-store');h.set('X-Robots-Tag','noindex, nofollow');return new Response(res.body,{status:res.status,headers:h});}};
