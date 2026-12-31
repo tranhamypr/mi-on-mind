@@ -1,7 +1,7 @@
 // Private launch gate. Set SITE_MODE=public to open; otherwise closed.
 const enc=new TextEncoder();
 async function signature(secret){const key=await crypto.subtle.importKey('raw',enc.encode(secret),{name:'HMAC',hash:'SHA-256'},false,['sign']);return Array.from(new Uint8Array(await crypto.subtle.sign('HMAC',key,enc.encode('private-preview-v1'))),x=>x.toString(16).padStart(2,'0')).join('');}
-const headers={'Cache-Control':'no-store','X-Robots-Tag':'noindex, nofollow, noarchive','Content-Type':'text/html; charset=utf-8','Referrer-Policy':'no-referrer'};
+const headers={'Cache-Control':'no-store','X-Robots-Tag':'noindex, nofollow, noarchive','Content-Type':'text/html; charset=utf-8','Referrer-Policy':'same-origin'};
 export async function launchGate(r,e,brand,tagline,color){
  if(e.SITE_MODE==='public')return null;
  const p=new URL(r.url).pathname;
