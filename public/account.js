@@ -27,7 +27,7 @@ try{
   const name=user.name||user.email;$('#greeting').textContent='Xin chào, '+name;$('#sidebar-name').textContent=name;$('#account-name').textContent=user.name||'—';$('#email').textContent=user.email;
   $('#avatar').textContent=(user.name||user.email).trim().split(/\s+/).slice(0,2).map(w=>w[0]?.toUpperCase()).join('');
   const next=sessionStorage.getItem('mi-return-book');sessionStorage.removeItem('mi-return-book');
-  if(next&&(/^(?:\/ebook|\/sach-co)\/[\w-]{1,100}$/.test(next)||/^\/checkout\.html\?token=[\w-]{10,150}$/.test(next)||/^\/collections\.html\?kind=(ebooks|classics)#item-[a-zA-Z0-9_%.-]+$/.test(next)))location.replace(next);
+  if(next&&(/^(?:\/ebook|\/sach-co|\/tai-lieu)\/[\w-]{1,100}$/.test(next)||/^\/checkout\.html\?token=[\w-]{10,150}$/.test(next)||/^\/collections\.html\?kind=(ebooks|classics)#item-[a-zA-Z0-9_%.-]+$/.test(next)))location.replace(next);
   else{selectView();window.addEventListener('hashchange',selectView);$('#refresh-orders').onclick=loadOrders;await loadOrders()}
  }
 }catch(e){fail('Chưa kết nối được hệ thống tài khoản. Vui lòng thử lại sau.')}

@@ -1,7 +1,7 @@
 // Mi on Mind: opt-in public-page measurement only. Never attach to Admin/account/checkout/health.
 export const safePage=href=>{try{const u=new URL(href);return u.origin+u.pathname}catch{return ''}};
 export const safeReferrer=(referrer,origin)=>{try{const u=new URL(referrer);return u.origin===origin?safePage(u.href):u.origin+'/'}catch{return ''}};
-export const isMeasurementPage=pathname=>pathname==='/'||pathname==='/collections.html'||pathname==='/thu-vien-sach'||pathname.startsWith('/thu-vien-sach/')||/^\/(bai-viet|ebook|sach-co|sach|san-pham)\/[\w\/-]+$/.test(pathname);
+export const isMeasurementPage=pathname=>pathname==='/'||pathname==='/collections.html'||pathname==='/sach-cu-cua-my.html'||pathname==='/thu-vien-sach'||pathname.startsWith('/thu-vien-sach/')||/^\/(bai-viet|ebook|sach-co|sach|san-pham|tai-lieu)\/[\w\/-]+$/.test(pathname);
 const key='mi_analytics_consent_v1';
 function init(){
  const id=document.querySelector('script[data-mi-ga]')?.dataset.miGa;

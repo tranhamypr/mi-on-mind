@@ -22,5 +22,5 @@ export function libraryRows(data){
  return [...new Map(rows.map(x=>[x.id,x])).values()].sort((a,b)=>Number(!!b.featured)-Number(!!a.featured)||a.order-b.order||String(a.title).localeCompare(String(b.title),'vi'));
 }
 export const libraryPath=(folder='',age='')=>'/'+LIB+(folder?'/'+folder:'')+(age?'/'+ageSlug(age):'');
-export const DETAIL_SEGMENTS=Object.freeze({ebooks:'ebook',classics:'sach-co',posts:'bai-viet',books:'sach',products:'san-pham'});
+export const DETAIL_SEGMENTS=Object.freeze({ebooks:'ebook',classics:'sach-co',posts:'bai-viet',books:'sach',products:'san-pham',resources:'tai-lieu'});
 export const detailPath=(kind,id)=>'/'+(DETAIL_SEGMENTS[kind]||'san-pham')+'/'+encodeURIComponent(id);
